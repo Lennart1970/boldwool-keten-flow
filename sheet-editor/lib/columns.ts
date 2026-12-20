@@ -1,86 +1,63 @@
-export const SPREADSHEET_ID = "1eIVymSqY3IyRLMQKJmrLndfO5cJkLF713a8jODnrBIA";
-export const SHEET_GID = 1737466784;
 export const SHEET_TITLE = "00_Index_All_Flat";
-export const SHEET_URL =
-  "https://docs.google.com/spreadsheets/d/1eIVymSqY3IyRLMQKJmrLndfO5cJkLF713a8jODnrBIA/edit?gid=1737466784#gid=1737466784";
 
-export const HEADERS = [
-  "name",
-  "file_id",
-  "url",
-  "category",
-  "mime_type",
-  "size_bytes",
-  "modified_date",
-  "original_folder",
-  "original_path",
-  "summary",
-  "topic",
-  "has_people",
-  "orientation",
-  "quality",
-  "tags",
-  "usage_status",
+export const KNOWN_KINDS: Record<string, "text" | "url" | "number" | "date" | "multiline" | "choice"> = {
+  name: "text",
+  file_id: "text",
+  url: "url",
+  status: "choice",
+  category: "choice",
+  mime_type: "choice",
+  size_bytes: "text",
+  modified_date: "date",
+  original_folder: "choice",
+  original_path: "text",
+  summary: "multiline",
+  topic: "choice",
+  has_people: "choice",
+  orientation: "choice",
+  quality: "choice",
+  tags: "text",
+  usage_status: "choice",
+  wool: "choice",
+};
+
+export const FILTER_KEYS = [
+  "status",
   "wool",
-] as const;
+  "topic",
+  "quality",
+  "usage_status",
+  "category",
+  "has_people",
+];
 
-export type Header = (typeof HEADERS)[number];
+export const QUICK_KEYS = ["status", "category", "topic", "has_people", "quality", "usage_status", "wool"];
 
 export type FieldKind = "text" | "url" | "number" | "date" | "multiline" | "choice";
 
 export type Column = {
-  key: Header;
+  key: string;
   kind: FieldKind;
   quick?: boolean;
 };
 
-export const COLUMNS: Column[] = [
-  { key: "name", kind: "text" },
-  { key: "file_id", kind: "text" },
-  { key: "url", kind: "url" },
-  { key: "category", kind: "choice", quick: true },
-  { key: "mime_type", kind: "choice" },
-  { key: "size_bytes", kind: "number" },
-  { key: "modified_date", kind: "date" },
-  { key: "original_folder", kind: "choice" },
-  { key: "original_path", kind: "text" },
-  { key: "summary", kind: "multiline" },
-  { key: "topic", kind: "choice", quick: true },
-  { key: "has_people", kind: "choice", quick: true },
-  { key: "orientation", kind: "choice" },
-  { key: "quality", kind: "choice", quick: true },
-  { key: "tags", kind: "text" },
-  { key: "usage_status", kind: "choice", quick: true },
-  { key: "wool", kind: "choice", quick: true },
-];
-
-export const FILTER_KEYS: Header[] = [
-  "wool",
-  "topic",
-  "quality",
-  "usage_status",
-  "category",
-  "has_people",
-];
-
 export type SheetRow = {
   rowNumber: number;
-  values: Record<Header, string>;
+  values: Record<string, string>;
 };
 
-export function emptyValues(): Record<Header, string> {
-  return Object.fromEntries(HEADERS.map((key) => [key, ""])) as Record<Header, string>;
+export function kindFor(key: string): FieldKind {
+  return KNOWN_KINDS[key] ?? "text";
 }
 
-export function rowFromCells(rowNumber: number, cells: unknown[]): SheetRow {
-  const values = emptyValues();
-  HEADERS.forEach((key, index) => {
-    const cell = cells[index];
-    values[key] = cell == null ? "" : String(cell);
-  });
-  return { rowNumber, values };
+export function columnsFor(headers: string[]): Column[] {
+  return headers.map((key) => ({
+    key,
+    kind: kindFor(key),
+    quick: QUICK_KEYS.includes(key),
+  }));
 }
 
-export function cellsFromValues(values: Record<Header, string>): string[] {
-  return HEADERS.map((key) => values[key] ?? "");
+export function emptyValues(headers: string[]): Record<string, string> {
+  return Object.fromEntries(headers.map((key) => [key, ""]));
 }

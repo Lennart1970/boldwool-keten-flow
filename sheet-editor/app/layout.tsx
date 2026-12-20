@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Index editor",
-  description: "Add and edit rows on the Boldwool file index sheet.",
+  description: "Add and edit rows in the Boldwool file index workbook.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

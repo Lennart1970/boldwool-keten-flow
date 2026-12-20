@@ -56,11 +56,15 @@ h1 {
   font-size: 0.92rem;
 }
 
-.sheet-link {
-  color: var(--accent);
+.filepick {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
   font-size: 0.92rem;
-  white-space: nowrap;
 }
+
+.filepick input { width: 100%; }
 
 .search, .field input, .field select, .field textarea, .filters select {
   width: 100%;

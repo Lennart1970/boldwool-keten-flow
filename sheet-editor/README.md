@@ -1,18 +1,20 @@
 # Sheet editor
 
-Small editor for the Boldwool file-index Google Sheet. It reads and writes the live spreadsheet. It does not keep a local copy of the rows.
+Small editor for the Boldwool file-index workbook. Open `00_Index_All_Flat.xlsx`, change column values or add a row, then download the updated workbook.
+
+The public repo does not include the workbook. Do not commit it.
 
 ## Columns
 
-Tab `00_Index_All_Flat`:
+Tab `00_Index_All_Flat`. The editor uses the header row in the uploaded file. That file currently includes:
 
-`name`, `file_id`, `url`, `category`, `mime_type`, `size_bytes`, `modified_date`, `original_folder`, `original_path`, `summary`, `topic`, `has_people`, `orientation`, `quality`, `tags`, `usage_status`, `wool`
+`name`, `file_id`, `url`, `status`, `category`, `mime_type`, `size_bytes`, `modified_date`, `original_folder`, `original_path`, `summary`, `topic`, `has_people`, `orientation`, `quality`, `tags`, `usage_status`, `wool`
 
-## Writes
+## Load and save
 
-The server uses the Google Sheets API with a service account stored in `GOOGLE_SERVICE_ACCOUNT_JSON`. Share the spreadsheet with that service account as an editor. The browser never receives the credential.
+The browser uploads the workbook to the server. Edits are written into an in-memory working copy. Download saves that copy as an `.xlsx` file. The original upload is not overwritten.
 
-Without that secret, the app shows a connection message and does not invent rows.
+For a local run, set `WORKBOOK_PATH` to a copy of the workbook. The server reads that copy and still does not write back to it.
 
 ## Local
 

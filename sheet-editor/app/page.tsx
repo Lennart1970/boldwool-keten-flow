@@ -2,18 +2,18 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
-  COLUMNS,
   FILTER_KEYS,
-  HEADERS,
+  columnsFor,
   emptyValues,
-  type Header,
+  type Column,
   type SheetRow,
 } from "../lib/columns";
 
 type SheetPayload = {
   tab: string;
-  sheetUrl: string;
+  fileName?: string;
   headers: string[];
+  columns: Column[];
   rows: SheetRow[];
   options: Record<string, string[]>;
   error?: string;
@@ -21,32 +21,44 @@ type SheetPayload = {
 
 const PAGE = 30;
 
-function matches(row: SheetRow, query: string, filters: Partial<Record<Header, string>>): boolean {
+function matches(row: SheetRow, headers: string[], query: string, filters: Record<string, string>): boolean {
   if (query) {
-    const hay = HEADERS.map((key) => row.values[key]).join(" ").toLowerCase();
+    const hay = headers.map((key) => row.values[key] ?? "").join(" ").toLowerCase();
     if (!hay.includes(query)) return false;
   }
-  for (const key of FILTER_KEYS) {
-    const wanted = filters[key];
+  for (const [key, wanted] of Object.entries(filters)) {
     if (wanted && row.values[key] !== wanted) return false;
   }
   return true;
 }
 
 export default function HomePage() {
+  const [headers, setHeaders] = useState<string[]>([]);
+  const [columns, setColumns] = useState<Column[]>([]);
   const [rows, setRows] = useState<SheetRow[]>([]);
   const [options, setOptions] = useState<Record<string, string[]>>({});
-  const [sheetUrl, setSheetUrl] = useState("");
+  const [fileName, setFileName] = useState("");
   const [tab, setTab] = useState("00_Index_All_Flat");
   const [query, setQuery] = useState("");
-  const [filters, setFilters] = useState<Partial<Record<Header, string>>>({});
+  const [filters, setFilters] = useState<Record<string, string>>({});
   const [visible, setVisible] = useState(PAGE);
   const [loading, setLoading] = useState(true);
+  const [needsFile, setNeedsFile] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [editor, setEditor] = useState<{ mode: "edit" | "add"; row?: SheetRow } | null>(null);
-  const [draft, setDraft] = useState<Record<Header, string>>(emptyValues());
+  const [draft, setDraft] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
+
+  function applyPayload(body: SheetPayload) {
+    setHeaders(body.headers);
+    setColumns(body.columns?.length ? body.columns : columnsFor(body.headers));
+    setRows(body.rows);
+    setOptions(body.options);
+    setFileName(body.fileName ?? "");
+    setTab(body.tab);
+    setNeedsFile(false);
+  }
 
   async function load() {
     setLoading(true);
@@ -54,15 +66,18 @@ export default function HomePage() {
     try {
       const response = await fetch("/api/sheet", { cache: "no-store" });
       const body = (await response.json()) as SheetPayload;
-      if (!response.ok) {
+      if (response.status === 409) {
         setRows([]);
-        setError(body.error || "Could not load the sheet.");
+        setNeedsFile(true);
+        setError(body.error || "Open the Excel workbook to load its rows.");
         return;
       }
-      setRows(body.rows);
-      setOptions(body.options);
-      setSheetUrl(body.sheetUrl);
-      setTab(body.tab);
+      if (!response.ok) {
+        setRows([]);
+        setError(body.error || "Could not load the workbook.");
+        return;
+      }
+      applyPayload(body);
     } catch {
       setRows([]);
       setError("Could not reach the editor server.");
@@ -75,10 +90,12 @@ export default function HomePage() {
     void load();
   }, []);
 
+  const filterKeys = FILTER_KEYS.filter((key) => headers.includes(key));
+
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return rows.filter((row) => matches(row, needle, filters));
-  }, [rows, query, filters]);
+    return rows.filter((row) => matches(row, headers, needle, filters));
+  }, [rows, headers, query, filters]);
 
   function openEdit(row: SheetRow) {
     setDraft({ ...row.values });
@@ -87,12 +104,56 @@ export default function HomePage() {
   }
 
   function openAdd() {
-    setDraft(emptyValues());
+    setDraft(emptyValues(headers));
     setEditor({ mode: "add" });
     setNotice("");
   }
 
-  async function save(values: Record<Header, string>, row?: SheetRow) {
+  async function openFile(file: File) {
+    setLoading(true);
+    setError("");
+    setNotice("");
+    try {
+      const form = new FormData();
+      form.set("workbook", file);
+      const response = await fetch("/api/sheet", { method: "POST", body: form });
+      const body = (await response.json()) as SheetPayload;
+      if (!response.ok) {
+        setError(body.error || "Could not open that workbook.");
+        return;
+      }
+      applyPayload(body);
+      setNotice(`Loaded ${body.rows.length} rows from the workbook.`);
+    } catch {
+      setError("Could not open that workbook.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function download() {
+    setError("");
+    try {
+      const response = await fetch("/api/sheet?download=1", { cache: "no-store" });
+      if (!response.ok) {
+        const body = (await response.json()) as { error?: string };
+        setError(body.error || "Download failed.");
+        return;
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = fileName || "00_Index_All_Flat.xlsx";
+      link.click();
+      URL.revokeObjectURL(url);
+      setNotice("Downloaded the updated workbook.");
+    } catch {
+      setError("Download failed.");
+    }
+  }
+
+  async function save(values: Record<string, string>, row?: SheetRow) {
     setSaving(true);
     setError("");
     setNotice("");
@@ -102,7 +163,7 @@ export default function HomePage() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify(
           row
-            ? { rowNumber: row.rowNumber, fileId: row.values.file_id, values }
+            ? { rowNumber: row.rowNumber, fileId: row.values.file_id ?? "", values }
             : { values },
         ),
       });
@@ -112,13 +173,12 @@ export default function HomePage() {
         return false;
       }
       setRows((current) => {
-        const next = row
-          ? current.map((item) => (item.rowNumber === body.row!.rowNumber ? body.row! : item))
-          : [...current, body.row!];
-        return next;
+        if (!row) return [...current, body.row!];
+        return current.map((item) => (item.rowNumber === row.rowNumber ? body.row! : item));
       });
-      setNotice(row ? `Saved row ${body.row.rowNumber}.` : `Added row ${body.row.rowNumber}.`);
+      setNotice(row ? `Saved row ${body.row.rowNumber} to the workbook.` : `Added row ${body.row.rowNumber} to the workbook.`);
       setEditor(null);
+      void load();
       return true;
     } catch {
       setError("Save failed.");
@@ -128,9 +188,8 @@ export default function HomePage() {
     }
   }
 
-  async function quickSave(row: SheetRow, key: Header, value: string) {
-    const values = { ...row.values, [key]: value };
-    await save(values, row);
+  async function quickSave(row: SheetRow, key: string, value: string) {
+    await save({ ...row.values, [key]: value }, row);
   }
 
   const shown = filtered.slice(0, visible);
@@ -140,50 +199,70 @@ export default function HomePage() {
       <header className="top">
         <div>
           <h1>Index editor</h1>
-          <p className="sub">Live sheet tab {tab}. Saves go to the Google Sheet.</p>
+          <p className="sub">
+            Workbook tab {tab}. Saves update the working file. Download it when you are done.
+          </p>
         </div>
-        {sheetUrl ? (
-          <a className="sheet-link" href={sheetUrl} target="_blank" rel="noreferrer">
-            Open sheet
-          </a>
+        {rows.length > 0 ? (
+          <button className="ghost" onClick={() => void download()}>
+            Download
+          </button>
         ) : null}
       </header>
 
+      <label className="filepick">
+        Open workbook
+        <input
+          type="file"
+          accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) void openFile(file);
+            event.target.value = "";
+          }}
+        />
+      </label>
+
       {error ? <div className="banner">{error}</div> : null}
       {notice ? <div className="ok">{notice}</div> : null}
+      {fileName ? <p className="muted">Working file: {fileName}</p> : null}
 
-      <input
-        className="search"
-        value={query}
-        onChange={(event) => {
-          setQuery(event.target.value);
-          setVisible(PAGE);
-        }}
-        placeholder="Search name, tags, summary, folder…"
-        aria-label="Search rows"
-      />
+      {needsFile || rows.length === 0 ? null : (
+        <>
+          <input
+            className="search"
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setVisible(PAGE);
+            }}
+            placeholder="Search rows"
+            aria-label="Search rows"
+          />
 
-      <div className="filters">
-        {FILTER_KEYS.map((key) => (
-          <label key={key}>
-            {key}
-            <select
-              value={filters[key] ?? ""}
-              onChange={(event) => {
-                setFilters((current) => ({ ...current, [key]: event.target.value }));
-                setVisible(PAGE);
-              }}
-            >
-              <option value="">All</option>
-              {(options[key] ?? []).map((value) => (
-                <option key={value} value={value}>
-                  {value}
-                </option>
-              ))}
-            </select>
-          </label>
-        ))}
-      </div>
+          <div className="filters">
+            {filterKeys.map((key) => (
+              <label key={key}>
+                {key}
+                <select
+                  value={filters[key] ?? ""}
+                  onChange={(event) => {
+                    setFilters((current) => ({ ...current, [key]: event.target.value }));
+                    setVisible(PAGE);
+                  }}
+                >
+                  <option value="">All</option>
+                  {(options[key] ?? []).map((value) => (
+                    <option key={value} value={value}>
+                      {value}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
+          </div>
+        </>
+      )}
 
       <p className="count">
         {loading ? "Loading rows…" : `${filtered.length} of ${rows.length} rows`}
@@ -196,6 +275,7 @@ export default function HomePage() {
               <h2>{row.values.name || "(no name)"}</h2>
               <div className="meta">
                 <span className="chip">row {row.rowNumber}</span>
+                {row.values.status ? <span className="chip">{row.values.status}</span> : null}
                 {row.values.topic ? <span className="chip">{row.values.topic}</span> : null}
                 {row.values.quality ? <span className="chip">{row.values.quality}</span> : null}
                 {row.values.wool ? <span className="chip">wool {row.values.wool}</span> : null}
@@ -204,11 +284,11 @@ export default function HomePage() {
               </div>
             </button>
             <div className="quick">
-              {COLUMNS.filter((column) => column.quick).map((column) => (
+              {columns.filter((column) => column.quick).map((column) => (
                 <label className="field" key={column.key}>
                   {column.key}
                   <select
-                    value={row.values[column.key]}
+                    value={row.values[column.key] ?? ""}
                     disabled={saving}
                     onChange={(event) => void quickSave(row, column.key, event.target.value)}
                   >
@@ -235,9 +315,11 @@ export default function HomePage() {
         </button>
       ) : null}
 
-      <button className="fab" onClick={openAdd}>
-        Add row
-      </button>
+      {headers.length > 0 ? (
+        <button className="fab" onClick={openAdd}>
+          Add row
+        </button>
+      ) : null}
 
       {editor ? (
         <div className="drawer" role="dialog" aria-modal="true">
@@ -249,20 +331,20 @@ export default function HomePage() {
               </button>
             </div>
             <div className="fields">
-              {COLUMNS.map((column) => (
+              {columns.map((column) => (
                 <label className="field" key={column.key}>
                   {column.key}
                   {column.kind === "multiline" ? (
                     <textarea
                       rows={4}
-                      value={draft[column.key]}
+                      value={draft[column.key] ?? ""}
                       onChange={(event) => setDraft((current) => ({ ...current, [column.key]: event.target.value }))}
                     />
                   ) : column.kind === "choice" ? (
                     <>
                       <input
                         list={`opt-${column.key}`}
-                        value={draft[column.key]}
+                        value={draft[column.key] ?? ""}
                         onChange={(event) => setDraft((current) => ({ ...current, [column.key]: event.target.value }))}
                       />
                       <datalist id={`opt-${column.key}`}>
@@ -274,14 +356,14 @@ export default function HomePage() {
                   ) : (
                     <input
                       type={column.kind === "number" ? "number" : column.kind === "date" ? "date" : column.kind === "url" ? "url" : "text"}
-                      value={draft[column.key]}
+                      value={draft[column.key] ?? ""}
                       onChange={(event) => setDraft((current) => ({ ...current, [column.key]: event.target.value }))}
                     />
                   )}
                 </label>
               ))}
             </div>
-            {editor.row?.values.url ? (
+            {editor.row?.values.url && /^https?:\/\//i.test(editor.row.values.url) ? (
               <p className="muted">
                 <a href={editor.row.values.url} target="_blank" rel="noreferrer">
                   Open file
@@ -292,12 +374,8 @@ export default function HomePage() {
               <button className="ghost" onClick={() => setEditor(null)}>
                 Cancel
               </button>
-              <button
-                className="primary"
-                disabled={saving}
-                onClick={() => void save(draft, editor.row)}
-              >
-                {saving ? "Saving…" : "Save to sheet"}
+              <button className="primary" disabled={saving} onClick={() => void save(draft, editor.row)}>
+                {saving ? "Saving…" : "Save to workbook"}
               </button>
             </div>
           </div>
