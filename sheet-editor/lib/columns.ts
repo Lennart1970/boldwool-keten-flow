@@ -42,6 +42,8 @@ export type Column = {
 export type SheetRow = {
   rowNumber: number;
   values: Record<string, string>;
+  stored?: boolean;
+  fileMime?: string;
 };
 
 export function kindFor(key: string): FieldKind {

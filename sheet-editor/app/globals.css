@@ -162,8 +162,46 @@ h1 {
   margin: 8px 0 0;
 }
 
-.file-link a {
+.file-link a, .linkish {
   color: var(--accent);
+}
+
+.linkish {
+  border: 0;
+  padding: 0;
+  background: none;
+  text-decoration: underline;
+}
+
+.preview-drawer { z-index: 30; }
+
+.file-stage img {
+  max-height: 70vh;
+}
+
+.file-frame {
+  width: 100%;
+  min-height: 60vh;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.file-media {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.file-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  max-height: 60vh;
+  overflow: auto;
+  font-size: 0.88rem;
 }
 
 .meta {

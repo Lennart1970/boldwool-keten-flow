@@ -8,6 +8,7 @@ import {
   type Column,
   type SheetRow,
 } from "../lib/columns";
+import { FilePreviewButton, FilePreviewPanel } from "./file-preview";
 import { ImagePreview, isImageRow } from "./image-preview";
 
 type SheetPayload = {
@@ -49,6 +50,7 @@ export default function HomePage() {
   const [editor, setEditor] = useState<{ mode: "edit" | "add"; row?: SheetRow } | null>(null);
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
+  const [preview, setPreview] = useState<SheetRow | null>(null);
 
   function applyPayload(body: SheetPayload) {
     setHeaders(body.headers);
@@ -215,13 +217,12 @@ export default function HomePage() {
                 {row.values.modified_date ? <span className="chip">{row.values.modified_date}</span> : null}
               </div>
             </button>
-            {/^https?:\/\//i.test(row.values.url ?? "") ? (
-              <p className="file-link">
-                <a href={row.values.url} target="_blank" rel="noreferrer" onClick={(event) => event.stopPropagation()}>
-                  Open file
-                </a>
-              </p>
-            ) : null}
+            <FilePreviewButton
+              stored={row.stored}
+              url={row.values.url}
+              fileId={row.values.file_id}
+              onPreview={() => setPreview(row)}
+            />
             <div className="quick">
               {columns.filter((column) => column.quick).map((column) => (
                 <label className="field" key={column.key}>
@@ -303,12 +304,13 @@ export default function HomePage() {
                 </label>
               ))}
             </div>
-            {editor.row?.values.url && /^https?:\/\//i.test(editor.row.values.url) ? (
-              <p className="muted">
-                <a href={editor.row.values.url} target="_blank" rel="noreferrer">
-                  Open file
-                </a>
-              </p>
+            {editor.row ? (
+              <FilePreviewButton
+                stored={editor.row.stored}
+                url={editor.row.values.url}
+                fileId={editor.row.values.file_id}
+                onPreview={() => setPreview(editor.row!)}
+              />
             ) : null}
             <div className="actions">
               <button className="ghost" onClick={() => setEditor(null)}>
@@ -320,6 +322,15 @@ export default function HomePage() {
             </div>
           </div>
         </div>
+      ) : null}
+
+      {preview?.values.file_id ? (
+        <FilePreviewPanel
+          fileId={preview.values.file_id}
+          name={preview.values.name ?? ""}
+          mime={preview.fileMime || preview.values.mime_type || ""}
+          onClose={() => setPreview(null)}
+        />
       ) : null}
     </main>
   );
