@@ -273,7 +273,7 @@ export default function HomePage() {
         {shown.map((row) => (
           <article className="card" key={row.rowNumber}>
             <button className="card" style={{ border: 0, padding: 0, boxShadow: "none" }} onClick={() => openEdit(row)}>
-              {isImageRow(row.values) ? <ImagePreview values={row.values} size="thumb" /> : null}
+              {isImageRow(row.values) ? <ImagePreview values={row.values} rowNumber={row.rowNumber} size="thumb" /> : null}
               <h2>{row.values.name || "(no name)"}</h2>
               <div className="meta">
                 <span className="chip">row {row.rowNumber}</span>
@@ -332,7 +332,7 @@ export default function HomePage() {
                 Close
               </button>
             </div>
-            {isImageRow(draft) ? <ImagePreview values={draft} size="large" /> : null}
+            {isImageRow(draft) ? <ImagePreview values={draft} rowNumber={editor.row?.rowNumber} size="large" /> : null}
             <div className="fields">
               {columns.map((column) => (
                 <label className="field" key={column.key}>

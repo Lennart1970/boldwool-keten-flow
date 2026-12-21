@@ -12,24 +12,23 @@ export function isImageRow(values: Record<string, string>): boolean {
   return mime.startsWith("image/") || category === "image" || IMAGE_NAME.test(name);
 }
 
-export function previewSrc(values: Record<string, string>): string {
+export function previewSrc(values: Record<string, string>, rowNumber?: number): string {
+  if (rowNumber && rowNumber >= 2) return `/api/preview?row=${rowNumber}`;
   const fileId = (values.file_id ?? "").trim();
-  if (FILE_ID.test(fileId)) {
-    return `https://drive.google.com/thumbnail?id=${encodeURIComponent(fileId)}&sz=w400`;
-  }
-  const url = (values.url ?? "").trim();
-  if (/^https:\/\//i.test(url)) return url;
+  if (FILE_ID.test(fileId) || /^https:\/\//i.test((values.url ?? "").trim())) return "";
   return "";
 }
 
 export function ImagePreview({
   values,
+  rowNumber,
   size,
 }: {
   values: Record<string, string>;
+  rowNumber?: number;
   size: "thumb" | "large";
 }) {
-  const src = previewSrc(values);
+  const src = previewSrc(values, rowNumber);
   const [failedSrc, setFailedSrc] = useState("");
   const failed = failedSrc === src && src !== "";
   const missing = !src;

@@ -12,7 +12,7 @@ Tab `00_Index_All_Flat`. The editor uses the header row in the uploaded file. Th
 
 ## Image previews
 
-When a row is an image, the list and the row editor show a preview from the row's file id or url. If the file is private, the link is missing, or the image does not load, the editor shows a short fallback message instead of a broken image.
+When a row is an image, the list and the row editor ask the local editor for a preview. The editor serves a thumbnail fetched with the connected Google Drive access. Drive files stay private. If the thumbnail is not available, the editor shows a short fallback message instead of a broken image.
 
 ## Load and save
 
