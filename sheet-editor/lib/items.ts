@@ -24,19 +24,38 @@ export const ITEM_HEADERS = [
   "wool",
 ] as const;
 
-const ITEM_SELECT = ITEM_HEADERS.join(", ");
+const ITEM_SELECT = [...ITEM_HEADERS, "storage_bucket", "storage_path", "storage_mime_type"].join(", ");
 const PAGE_SIZE = 1000;
+const FILE_ID = /^[A-Za-z0-9_-]{10,128}$/;
+const STORAGE_BUCKET = "boldwool-files";
 
-type ItemRecord = Record<(typeof ITEM_HEADERS)[number], string | null>;
+type ItemRecord = Record<(typeof ITEM_HEADERS)[number], string | null> & {
+  storage_bucket?: string | null;
+  storage_path?: string | null;
+  storage_mime_type?: string | null;
+};
 
 function text(value: string | null | undefined): string {
   return value ?? "";
 }
 
+function storedPath(record: ItemRecord): string {
+  const bucket = text(record.storage_bucket).trim();
+  const path = text(record.storage_path).trim();
+  if (bucket !== STORAGE_BUCKET || !path || path.includes("..") || path.startsWith("/")) return "";
+  return path;
+}
+
 function toRow(record: ItemRecord, index: number): SheetRow {
   const values: Record<string, string> = {};
   for (const header of ITEM_HEADERS) values[header] = text(record[header]);
-  return { rowNumber: index + 1, values };
+  const stored = storedPath(record) !== "";
+  return {
+    rowNumber: index + 1,
+    values,
+    stored,
+    fileMime: stored ? text(record.storage_mime_type) || values.mime_type : values.mime_type,
+  };
 }
 
 function editableValues(values: Record<string, string>): Record<string, string> {
@@ -198,4 +217,51 @@ export async function readStoredPreview(fileId: string): Promise<{ bytes: Buffer
   if (!bytes || bytes.length === 0) return null;
   const mimeType = typeof data.mime_type === "string" && data.mime_type.startsWith("image/") ? data.mime_type : "image/jpeg";
   return { bytes, mimeType };
+}
+
+export type StoredFile = {
+  bytes: Buffer;
+  mimeType: string;
+  name: string;
+};
+
+function safeMime(value: string | null | undefined): string {
+  const mime = (value ?? "").trim().toLowerCase();
+  if (/^[a-z0-9!#$&^_.+-]+\/[a-z0-9!#$&^_.+-]+$/.test(mime)) return mime;
+  return "application/octet-stream";
+}
+
+export async function readStoredFile(fileId: string): Promise<StoredFile | null> {
+  if (!FILE_ID.test(fileId)) throw new WorkbookError("That file id is not valid.");
+  const supabase = supabaseAdmin();
+  const { data, error } = await supabase
+    .from("items")
+    .select("file_id, name, mime_type, storage_bucket, storage_path, storage_mime_type")
+    .eq("file_id", fileId)
+    .maybeSingle();
+  if (error) throw new WorkbookError("Could not load that file from Supabase.", 502);
+  if (!data) return null;
+  const record = data as ItemRecord;
+  const path = storedPath(record);
+  if (!path) return null;
+  const downloaded = await supabase.storage.from(STORAGE_BUCKET).download(path);
+  if (downloaded.error || !downloaded.data) {
+    throw new WorkbookError("Could not read the stored file.", 502);
+  }
+  const bytes = Buffer.from(await downloaded.data.arrayBuffer());
+  if (bytes.length === 0) return null;
+  const mimeType = safeMime(record.storage_mime_type) !== "application/octet-stream"
+    ? safeMime(record.storage_mime_type)
+    : safeMime(record.mime_type);
+  return { bytes, mimeType, name: text(record.name) };
+}
+
+export function fileResponseMime(mimeType: string): string {
+  if (mimeType === "text/html" || mimeType === "image/svg+xml" || mimeType === "application/xhtml+xml") {
+    return "text/plain; charset=utf-8";
+  }
+  if (mimeType.startsWith("text/") || mimeType === "application/json" || mimeType === "application/javascript") {
+    return `${mimeType}; charset=utf-8`;
+  }
+  return mimeType;
 }

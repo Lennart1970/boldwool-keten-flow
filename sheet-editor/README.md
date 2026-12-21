@@ -10,9 +10,13 @@ The editor shows `file_id`, `name`, `url`, `category`, `mime_type`, `size_bytes`
 
 Category and topic choices include `test`, even when no row currently uses that value.
 
-## Image previews
+## File previews
 
-When a row is an image, the list and the row editor ask the server for a preview. The server returns the stored preview from `previews` when one is present. If no stored preview is available, the editor shows a short fallback message instead of a broken image.
+When a row's file is stored in the private Supabase bucket `boldwool-files`, the card and the row editor show Preview. Preview opens the stored file in the editor. Images, PDFs, video, audio, and text can be shown in the browser. Other stored types can still be opened from that panel.
+
+When a row is an image, the list and the row editor also ask the server for a thumbnail. The server uses the stored file when that file is an image, and otherwise uses the cached preview from `previews` when one is present. If no stored preview is available, the editor shows a short fallback message instead of a broken image.
+
+Rows whose file is not in Supabase still show Open file, which opens the row URL in a new tab.
 
 ## Load and save
 

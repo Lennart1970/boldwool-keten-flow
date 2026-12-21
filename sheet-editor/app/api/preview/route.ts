@@ -1,5 +1,5 @@
 import { errorResponse, viewerSub } from "../../../lib/http";
-import { itemAt, readStoredPreview, WorkbookError } from "../../../lib/items";
+import { itemAt, readStoredFile, readStoredPreview, WorkbookError } from "../../../lib/items";
 
 export const dynamic = "force-dynamic";
 
@@ -8,6 +8,10 @@ function isImageRow(values: Record<string, string>): boolean {
   const name = values.name ?? "";
   const category = values.category ?? "";
   return mime.startsWith("image/") || category === "image" || /\.(png|jpe?g|gif|webp|heif|heic|bmp|svg)$/i.test(name);
+}
+
+function previewableImage(mimeType: string): boolean {
+  return mimeType.startsWith("image/") && mimeType !== "image/heif" && mimeType !== "image/heic";
 }
 
 export async function GET(request: Request) {
@@ -22,7 +26,20 @@ export async function GET(request: Request) {
     if (!isImageRow(row.values)) {
       throw new WorkbookError("No image preview for that row.", 404);
     }
-    const preview = await readStoredPreview(row.values.file_id ?? "");
+    const fileId = row.values.file_id ?? "";
+    if (row.stored && fileId) {
+      const stored = await readStoredFile(fileId);
+      if (stored && previewableImage(stored.mimeType)) {
+        return new Response(new Uint8Array(stored.bytes), {
+          headers: {
+            "cache-control": "private, no-store",
+            "content-type": stored.mimeType,
+            "x-content-type-options": "nosniff",
+          },
+        });
+      }
+    }
+    const preview = await readStoredPreview(fileId);
     if (!preview) {
       throw new WorkbookError("Preview unavailable. The image may be private or the link did not load.", 404);
     }
@@ -30,6 +47,7 @@ export async function GET(request: Request) {
       headers: {
         "cache-control": "private, no-store",
         "content-type": preview.mimeType,
+        "x-content-type-options": "nosniff",
       },
     });
   } catch (error) {
