@@ -78,6 +78,7 @@ export function optionsFromRows(headers: string[], rows: SheetRow[]): Record<str
     }
     if (header === "category" || header === "topic") set.add("test");
     if (header === "topic") set.add("Bodywarmer");
+    if (header === "topic") set.add("arnhem");
     if (header === "category") set.add("archive");
     options[header] = [...set].sort((a, b) => a.localeCompare(b));
   }
