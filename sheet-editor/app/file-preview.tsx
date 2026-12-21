@@ -10,10 +10,18 @@ export function fileSrc(fileId: string): string {
   return `/api/file?file_id=${encodeURIComponent(fileId)}`;
 }
 
+export function imagePreviewSrc(fileId: string, mime: string, name: string): string {
+  const type = mime.toLowerCase();
+  if (type === "image/heic" || type === "image/heif" || /\.(heic|heif)$/i.test(name)) {
+    return `/api/preview?file_id=${encodeURIComponent(fileId)}`;
+  }
+  return fileSrc(fileId);
+}
+
 export function previewKind(mime: string, name: string): PreviewKind {
   const type = mime.toLowerCase();
   const lower = name.toLowerCase();
-  if (type.startsWith("image/") || /\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(lower)) return "image";
+  if (type.startsWith("image/") || /\.(png|jpe?g|gif|webp|bmp|svg|heic|heif)$/i.test(lower)) return "image";
   if (type === "application/pdf" || lower.endsWith(".pdf")) return "pdf";
   if (type.startsWith("video/") || type === "application/mp4" || /\.(mp4|webm|mov)$/i.test(lower)) return "video";
   if (type.startsWith("audio/") || /\.(mp3|wav|ogg|m4a)$/i.test(lower)) return "audio";
@@ -80,6 +88,7 @@ export function FilePreviewPanel({
 }) {
   const kind = previewKind(mime, name);
   const src = fileSrc(fileId);
+  const imageSrc = imagePreviewSrc(fileId, mime, name);
   const [text, setText] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(kind === "text");
@@ -118,7 +127,7 @@ export function FilePreviewPanel({
         <p className="muted">Stored in Supabase.</p>
         {kind === "image" ? (
           <div className="preview large file-stage">
-            <img src={src} alt="" />
+            <img src={imageSrc} alt="" />
           </div>
         ) : null}
         {kind === "pdf" ? <iframe className="file-frame" title={name || "PDF preview"} src={src} /> : null}

@@ -16,7 +16,7 @@ On each card, in the row editor, and in the category and topic filters, category
 
 When a row's file is stored in the private Supabase bucket `boldwool-files`, the card and the row editor show Preview. Preview opens the stored file in the editor. Images, PDFs, video, audio, and text can be shown in the browser. Other stored types can still be opened from that panel.
 
-When a row is an image, the list and the row editor also ask the server for a thumbnail. The server uses the stored file when that file is an image, and otherwise uses the cached preview from `previews` when one is present. If no stored preview is available, the editor shows a short fallback message instead of a broken image.
+When a row is an image, the list and the row editor also ask the server for a thumbnail. The server uses the stored file when that file is an image, and otherwise uses the cached preview from `previews` when one is present. HEIC and HEIF images are converted to JPEG for the thumbnail and the preview panel. The original stored file is unchanged. If no stored preview is available, the editor shows a short fallback message instead of a broken image.
 
 Rows whose file is not in Supabase still show Open file, which opens the row URL in a new tab.
 
