@@ -114,6 +114,43 @@ h1 {
   width: 100%;
 }
 
+.preview {
+  background: #efe8da;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.preview.thumb {
+  width: 100%;
+  height: 140px;
+  margin-bottom: 10px;
+}
+
+.preview.large {
+  width: 100%;
+  min-height: 180px;
+  margin-bottom: 12px;
+}
+
+.preview img {
+  display: block;
+  max-width: 100%;
+  max-height: 280px;
+  object-fit: contain;
+}
+
+.preview.thumb img { max-height: 140px; }
+
+.preview.fallback {
+  color: var(--muted);
+  font-size: 0.88rem;
+  text-align: center;
+  padding: 12px;
+}
+
 .card h2 {
   margin: 0;
   font-size: 1rem;

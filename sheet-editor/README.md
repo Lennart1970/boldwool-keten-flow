@@ -10,6 +10,10 @@ Tab `00_Index_All_Flat`. The editor uses the header row in the uploaded file. Th
 
 `name`, `file_id`, `url`, `status`, `category`, `mime_type`, `size_bytes`, `modified_date`, `original_folder`, `original_path`, `summary`, `topic`, `has_people`, `orientation`, `quality`, `tags`, `usage_status`, `wool`
 
+## Image previews
+
+When a row is an image, the list and the row editor show a preview from the row's file id or url. If the file is private, the link is missing, or the image does not load, the editor shows a short fallback message instead of a broken image.
+
 ## Load and save
 
 The browser uploads the workbook to the server. Edits are written into an in-memory working copy. Download saves that copy as an `.xlsx` file. The original upload is not overwritten.
