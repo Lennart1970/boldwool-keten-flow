@@ -10,6 +10,8 @@ The editor shows `file_id`, `name`, `url`, `category`, `mime_type`, `size_bytes`
 
 Category and topic choices include `test`, even when no row currently uses that value.
 
+On each card, in the row editor, and in the category filter, category is a set of buttons. The choices are the category values already in the index, plus `test` and Archive. Choosing a category button on a card saves that category the same way the previous dropdown did. Archive saves `archive` in the category field, replacing the previous category. The index has no separate archive column. A row keeps its other fields when its category changes. Existing category values stay available, including values that no longer match the current button list.
+
 ## File previews
 
 When a row's file is stored in the private Supabase bucket `boldwool-files`, the card and the row editor show Preview. Preview opens the stored file in the editor. Images, PDFs, video, audio, and text can be shown in the browser. Other stored types can still be opened from that panel.

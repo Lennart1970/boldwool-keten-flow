@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   FILTER_KEYS,
+  categoryChoices,
   columnsFor,
   emptyValues,
   type Column,
@@ -22,6 +23,47 @@ type SheetPayload = {
 };
 
 const PAGE = 30;
+
+function CategoryButtons({
+  value,
+  choices,
+  disabled,
+  emptyLabel,
+  onPick,
+}: {
+  value: string;
+  choices: string[];
+  disabled?: boolean;
+  emptyLabel?: string;
+  onPick: (value: string) => void;
+}) {
+  return (
+    <div className="choice-buttons" role="group" aria-label="category">
+      {emptyLabel ? (
+        <button
+          type="button"
+          aria-pressed={value === ""}
+          disabled={disabled}
+          onClick={() => onPick("")}
+        >
+          {emptyLabel}
+        </button>
+      ) : null}
+      {choices.map((choice) => (
+        <button
+          key={choice}
+          type="button"
+          className={choice === "archive" ? "archive" : undefined}
+          aria-pressed={value === choice}
+          disabled={disabled}
+          onClick={() => onPick(choice)}
+        >
+          {choice === "archive" ? "Archive" : choice}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 function matches(row: SheetRow, headers: string[], query: string, filters: Record<string, string>): boolean {
   if (query) {
@@ -175,25 +217,40 @@ export default function HomePage() {
           />
 
           <div className="filters">
-            {filterKeys.map((key) => (
-              <label key={key}>
-                {key}
-                <select
-                  value={filters[key] ?? ""}
-                  onChange={(event) => {
-                    setFilters((current) => ({ ...current, [key]: event.target.value }));
-                    setVisible(PAGE);
-                  }}
-                >
-                  <option value="">All</option>
-                  {(options[key] ?? []).map((value) => (
-                    <option key={value} value={value}>
-                      {value}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ))}
+            {filterKeys.map((key) =>
+              key === "category" ? (
+                <div className="field category-filter" key={key}>
+                  {key}
+                  <CategoryButtons
+                    value={filters.category ?? ""}
+                    choices={categoryChoices(options.category)}
+                    emptyLabel="All"
+                    onPick={(value) => {
+                      setFilters((current) => ({ ...current, category: value }));
+                      setVisible(PAGE);
+                    }}
+                  />
+                </div>
+              ) : (
+                <label key={key}>
+                  {key}
+                  <select
+                    value={filters[key] ?? ""}
+                    onChange={(event) => {
+                      setFilters((current) => ({ ...current, [key]: event.target.value }));
+                      setVisible(PAGE);
+                    }}
+                  >
+                    <option value="">All</option>
+                    {(options[key] ?? []).map((value) => (
+                      <option key={value} value={value}>
+                        {value}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ),
+            )}
           </div>
         </>
       )}
@@ -224,26 +281,40 @@ export default function HomePage() {
               onPreview={() => setPreview(row)}
             />
             <div className="quick">
-              {columns.filter((column) => column.quick).map((column) => (
-                <label className="field" key={column.key}>
-                  {column.key}
-                  <select
-                    value={row.values[column.key] ?? ""}
-                    disabled={saving}
-                    onChange={(event) => void quickSave(row, column.key, event.target.value)}
-                  >
-                    <option value="">—</option>
-                    {(options[column.key] ?? []).map((value) => (
-                      <option key={value} value={value}>
-                        {value}
-                      </option>
-                    ))}
-                    {row.values[column.key] && !(options[column.key] ?? []).includes(row.values[column.key]) ? (
-                      <option value={row.values[column.key]}>{row.values[column.key]}</option>
-                    ) : null}
-                  </select>
-                </label>
-              ))}
+              {columns.filter((column) => column.quick).map((column) =>
+                column.key === "category" ? (
+                  <div className="field category-field" key={column.key}>
+                    {column.key}
+                    <CategoryButtons
+                      value={row.values.category ?? ""}
+                      choices={categoryChoices(options.category, row.values.category ?? "")}
+                      disabled={saving}
+                      onPick={(value) => {
+                        if (value !== (row.values.category ?? "")) void quickSave(row, "category", value);
+                      }}
+                    />
+                  </div>
+                ) : (
+                  <label className="field" key={column.key}>
+                    {column.key}
+                    <select
+                      value={row.values[column.key] ?? ""}
+                      disabled={saving}
+                      onChange={(event) => void quickSave(row, column.key, event.target.value)}
+                    >
+                      <option value="">—</option>
+                      {(options[column.key] ?? []).map((value) => (
+                        <option key={value} value={value}>
+                          {value}
+                        </option>
+                      ))}
+                      {row.values[column.key] && !(options[column.key] ?? []).includes(row.values[column.key]) ? (
+                        <option value={row.values[column.key]}>{row.values[column.key]}</option>
+                      ) : null}
+                    </select>
+                  </label>
+                ),
+              )}
             </div>
           </article>
         ))}
@@ -272,37 +343,49 @@ export default function HomePage() {
             </div>
             {isImageRow(draft) ? <ImagePreview values={draft} rowNumber={editor.row?.rowNumber} size="large" /> : null}
             <div className="fields">
-              {columns.map((column) => (
-                <label className="field" key={column.key}>
-                  {column.key}
-                  {column.kind === "multiline" ? (
-                    <textarea
-                      rows={4}
-                      value={draft[column.key] ?? ""}
-                      onChange={(event) => setDraft((current) => ({ ...current, [column.key]: event.target.value }))}
+              {columns.map((column) =>
+                column.key === "category" ? (
+                  <div className="field" key={column.key}>
+                    {column.key}
+                    <CategoryButtons
+                      value={draft.category ?? ""}
+                      choices={categoryChoices(options.category, draft.category ?? "")}
+                      disabled={saving}
+                      onPick={(value) => setDraft((current) => ({ ...current, category: value }))}
                     />
-                  ) : column.kind === "choice" ? (
-                    <>
-                      <input
-                        list={`opt-${column.key}`}
+                  </div>
+                ) : (
+                  <label className="field" key={column.key}>
+                    {column.key}
+                    {column.kind === "multiline" ? (
+                      <textarea
+                        rows={4}
                         value={draft[column.key] ?? ""}
                         onChange={(event) => setDraft((current) => ({ ...current, [column.key]: event.target.value }))}
                       />
-                      <datalist id={`opt-${column.key}`}>
-                        {(options[column.key] ?? []).map((value) => (
-                          <option key={value} value={value} />
-                        ))}
-                      </datalist>
-                    </>
-                  ) : (
-                    <input
-                      type={column.kind === "number" ? "number" : column.kind === "date" ? "date" : column.kind === "url" ? "url" : "text"}
-                      value={draft[column.key] ?? ""}
-                      onChange={(event) => setDraft((current) => ({ ...current, [column.key]: event.target.value }))}
-                    />
-                  )}
-                </label>
-              ))}
+                    ) : column.kind === "choice" ? (
+                      <>
+                        <input
+                          list={`opt-${column.key}`}
+                          value={draft[column.key] ?? ""}
+                          onChange={(event) => setDraft((current) => ({ ...current, [column.key]: event.target.value }))}
+                        />
+                        <datalist id={`opt-${column.key}`}>
+                          {(options[column.key] ?? []).map((value) => (
+                            <option key={value} value={value} />
+                          ))}
+                        </datalist>
+                      </>
+                    ) : (
+                      <input
+                        type={column.kind === "number" ? "number" : column.kind === "date" ? "date" : column.kind === "url" ? "url" : "text"}
+                        value={draft[column.key] ?? ""}
+                        onChange={(event) => setDraft((current) => ({ ...current, [column.key]: event.target.value }))}
+                      />
+                    )}
+                  </label>
+                ),
+              )}
             </div>
             {editor.row ? (
               <FilePreviewButton

@@ -31,6 +31,21 @@ export const FILTER_KEYS = [
 
 export const QUICK_KEYS = ["category", "topic", "has_people", "quality", "usage_status", "wool"];
 
+export const CATEGORY_TEST = "test";
+export const CATEGORY_ARCHIVE = "archive";
+
+export function categoryChoices(options: string[] | undefined, current = ""): string[] {
+  const set = new Set((options ?? []).filter(Boolean));
+  set.add(CATEGORY_TEST);
+  set.add(CATEGORY_ARCHIVE);
+  if (current) set.add(current);
+  return [...set].sort((a, b) => {
+    if (a === CATEGORY_ARCHIVE) return 1;
+    if (b === CATEGORY_ARCHIVE) return -1;
+    return a.localeCompare(b);
+  });
+}
+
 export type FieldKind = "text" | "url" | "number" | "date" | "multiline" | "choice";
 
 export type Column = {
