@@ -16,7 +16,7 @@ When a row is an image, the list and the row editor ask the server for a preview
 
 ## Load and save
 
-The server reads `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` from the environment. Those values stay on the server. If either variable is missing, the editor says so and does not invent rows.
+The server reads `SUPABASE_URL` and `SUPABASE_SECRET_KEY` from the environment. The secret key stays on the server and is sent only on the `apikey` header. If either variable is missing, the editor says so and does not invent rows.
 
 Anyone who can open the editor can load and change index rows. The public deployment has no sign-in.
 
