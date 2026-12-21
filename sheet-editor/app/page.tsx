@@ -11,6 +11,7 @@ import {
   type SheetRow,
   modifiedDateOptionsFromRows,
   modifiedDateParts,
+  modifiedDateSummary,
   monthLabel,
 } from "../lib/columns";
 import { FilePreviewButton, FilePreviewPanel } from "./file-preview";
@@ -327,7 +328,8 @@ export default function HomePage() {
               ),
             )}
             {showDateFilters ? (
-              <>
+              <div className="field date-filter">
+                modified_date
                 <label>
                   year
                   <select
@@ -370,7 +372,7 @@ export default function HomePage() {
                     ))}
                   </select>
                 </label>
-              </>
+              </div>
             ) : null}
           </div>
         </>
@@ -381,7 +383,9 @@ export default function HomePage() {
       </p>
 
       <div className="list">
-        {shown.map((row) => (
+        {shown.map((row) => {
+          const modifiedWhen = modifiedDateSummary(row.values.modified_date ?? "");
+          return (
           <article className="card" key={row.rowNumber}>
             <button className="card" style={{ border: 0, padding: 0, boxShadow: "none" }} onClick={() => openEdit(row)}>
               {isImageRow(row.values) ? <ImagePreview values={row.values} rowNumber={row.rowNumber} size="thumb" /> : null}
@@ -392,7 +396,11 @@ export default function HomePage() {
                 {row.values.quality ? <span className="chip">{row.values.quality}</span> : null}
                 {row.values.wool ? <span className="chip">wool {row.values.wool}</span> : null}
                 {row.values.usage_status ? <span className="chip">{row.values.usage_status}</span> : null}
-                {row.values.modified_date ? <span className="chip">{row.values.modified_date}</span> : null}
+                {modifiedWhen ? (
+                  <span className="chip" title={row.values.modified_date}>
+                    {modifiedWhen}
+                  </span>
+                ) : null}
               </div>
             </button>
             <FilePreviewButton
@@ -443,7 +451,8 @@ export default function HomePage() {
               )}
             </div>
           </article>
-        ))}
+          );
+        })}
       </div>
 
       {visible < filtered.length ? (

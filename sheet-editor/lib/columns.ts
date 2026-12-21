@@ -114,6 +114,13 @@ export function monthLabel(month: string): string {
   return MONTH_LABELS[month] ?? month;
 }
 
+/** Month and year from modified_date for card chips and labels. */
+export function modifiedDateSummary(date: string): string | null {
+  const parts = modifiedDateParts(date);
+  if (!parts) return null;
+  return `${monthLabel(parts.month)} ${parts.year}`;
+}
+
 export type ModifiedDateOptions = {
   years: string[];
   allMonths: string[];
