@@ -57,6 +57,7 @@ export function optionsFromRows(headers: string[], rows: SheetRow[]): Record<str
       const value = row.values[header];
       if (value) set.add(value);
     }
+    if (header === "category") set.add("test");
     options[header] = [...set].sort((a, b) => a.localeCompare(b));
   }
   return options;
