@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   FILTER_KEYS,
   categoryChoices,
+  topicChoices,
   columnsFor,
   emptyValues,
   type Column,
@@ -24,13 +25,15 @@ type SheetPayload = {
 
 const PAGE = 30;
 
-function CategoryButtons({
+function ChoiceButtons({
+  label,
   value,
   choices,
   disabled,
   emptyLabel,
   onPick,
 }: {
+  label: string;
   value: string;
   choices: string[];
   disabled?: boolean;
@@ -38,7 +41,7 @@ function CategoryButtons({
   onPick: (value: string) => void;
 }) {
   return (
-    <div className="choice-buttons" role="group" aria-label="category">
+    <div className="choice-buttons" role="group" aria-label={label}>
       {emptyLabel ? (
         <button
           type="button"
@@ -218,15 +221,16 @@ export default function HomePage() {
 
           <div className="filters">
             {filterKeys.map((key) =>
-              key === "category" ? (
-                <div className="field category-filter" key={key}>
+              key === "category" || key === "topic" ? (
+                <div className="field choice-filter" key={key}>
                   {key}
-                  <CategoryButtons
-                    value={filters.category ?? ""}
-                    choices={categoryChoices(options.category)}
+                  <ChoiceButtons
+                    label={key}
+                    value={filters[key] ?? ""}
+                    choices={key === "topic" ? topicChoices(options.topic) : categoryChoices(options.category)}
                     emptyLabel="All"
                     onPick={(value) => {
-                      setFilters((current) => ({ ...current, category: value }));
+                      setFilters((current) => ({ ...current, [key]: value }));
                       setVisible(PAGE);
                     }}
                   />
@@ -282,15 +286,20 @@ export default function HomePage() {
             />
             <div className="quick">
               {columns.filter((column) => column.quick).map((column) =>
-                column.key === "category" ? (
-                  <div className="field category-field" key={column.key}>
+                column.key === "category" || column.key === "topic" ? (
+                  <div className="field choice-field" key={column.key}>
                     {column.key}
-                    <CategoryButtons
-                      value={row.values.category ?? ""}
-                      choices={categoryChoices(options.category, row.values.category ?? "")}
+                    <ChoiceButtons
+                      label={column.key}
+                      value={row.values[column.key] ?? ""}
+                      choices={
+                        column.key === "topic"
+                          ? topicChoices(options.topic, row.values.topic ?? "")
+                          : categoryChoices(options.category, row.values.category ?? "")
+                      }
                       disabled={saving}
                       onPick={(value) => {
-                        if (value !== (row.values.category ?? "")) void quickSave(row, "category", value);
+                        if (value !== (row.values[column.key] ?? "")) void quickSave(row, column.key, value);
                       }}
                     />
                   </div>
@@ -344,14 +353,19 @@ export default function HomePage() {
             {isImageRow(draft) ? <ImagePreview values={draft} rowNumber={editor.row?.rowNumber} size="large" /> : null}
             <div className="fields">
               {columns.map((column) =>
-                column.key === "category" ? (
+                column.key === "category" || column.key === "topic" ? (
                   <div className="field" key={column.key}>
                     {column.key}
-                    <CategoryButtons
-                      value={draft.category ?? ""}
-                      choices={categoryChoices(options.category, draft.category ?? "")}
+                    <ChoiceButtons
+                      label={column.key}
+                      value={draft[column.key] ?? ""}
+                      choices={
+                        column.key === "topic"
+                          ? topicChoices(options.topic, draft.topic ?? "")
+                          : categoryChoices(options.category, draft.category ?? "")
+                      }
                       disabled={saving}
-                      onPick={(value) => setDraft((current) => ({ ...current, category: value }))}
+                      onPick={(value) => setDraft((current) => ({ ...current, [column.key]: value }))}
                     />
                   </div>
                 ) : (
