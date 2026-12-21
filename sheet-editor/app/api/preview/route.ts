@@ -1,4 +1,5 @@
 import { errorResponse, viewerSub } from "../../../lib/http";
+import { heicToJpeg, isHeicFile } from "../../../lib/heic";
 import { itemAt, readStoredFile, readStoredPreview, WorkbookError } from "../../../lib/items";
 
 export const dynamic = "force-dynamic";
@@ -14,11 +15,53 @@ function previewableImage(mimeType: string): boolean {
   return mimeType.startsWith("image/") && mimeType !== "image/heif" && mimeType !== "image/heic";
 }
 
+function imageResponse(bytes: Buffer, mimeType: string): Response {
+  return new Response(new Uint8Array(bytes), {
+    headers: {
+      "cache-control": "private, no-store",
+      "content-type": mimeType,
+      "x-content-type-options": "nosniff",
+    },
+  });
+}
+
+async function previewForFile(fileId: string, values: Record<string, string>, stored: boolean): Promise<Response> {
+  if (stored && fileId) {
+    const file = await readStoredFile(fileId);
+    if (file && isHeicFile(file.mimeType, file.name || values.name || "", file.bytes)) {
+      try {
+        return imageResponse(await heicToJpeg(file.bytes), "image/jpeg");
+      } catch {
+        throw new WorkbookError("Preview unavailable. The HEIC image could not be read.", 404);
+      }
+    }
+    if (file && previewableImage(file.mimeType)) {
+      return imageResponse(file.bytes, file.mimeType);
+    }
+  }
+  const preview = await readStoredPreview(fileId);
+  if (!preview) {
+    throw new WorkbookError("Preview unavailable. The image may be private or the link did not load.", 404);
+  }
+  return imageResponse(preview.bytes, preview.mimeType);
+}
+
 export async function GET(request: Request) {
   const sub = await viewerSub(request);
   if (sub instanceof Response) return sub;
   try {
-    const rowNumber = Number(new URL(request.url).searchParams.get("row"));
+    const params = new URL(request.url).searchParams;
+    const fileIdParam = params.get("file_id")?.trim() ?? "";
+    if (fileIdParam) {
+      const file = await readStoredFile(fileIdParam);
+      if (!file) throw new WorkbookError("That file is not stored in Supabase.", 404);
+      if (isHeicFile(file.mimeType, file.name, file.bytes)) {
+        return imageResponse(await heicToJpeg(file.bytes), "image/jpeg");
+      }
+      if (previewableImage(file.mimeType)) return imageResponse(file.bytes, file.mimeType);
+      throw new WorkbookError("No image preview for that file.", 404);
+    }
+    const rowNumber = Number(params.get("row"));
     if (!Number.isInteger(rowNumber) || rowNumber < 1) {
       throw new WorkbookError("Preview row is missing.");
     }
@@ -26,30 +69,7 @@ export async function GET(request: Request) {
     if (!isImageRow(row.values)) {
       throw new WorkbookError("No image preview for that row.", 404);
     }
-    const fileId = row.values.file_id ?? "";
-    if (row.stored && fileId) {
-      const stored = await readStoredFile(fileId);
-      if (stored && previewableImage(stored.mimeType)) {
-        return new Response(new Uint8Array(stored.bytes), {
-          headers: {
-            "cache-control": "private, no-store",
-            "content-type": stored.mimeType,
-            "x-content-type-options": "nosniff",
-          },
-        });
-      }
-    }
-    const preview = await readStoredPreview(fileId);
-    if (!preview) {
-      throw new WorkbookError("Preview unavailable. The image may be private or the link did not load.", 404);
-    }
-    return new Response(new Uint8Array(preview.bytes), {
-      headers: {
-        "cache-control": "private, no-store",
-        "content-type": preview.mimeType,
-        "x-content-type-options": "nosniff",
-      },
-    });
+    return previewForFile(row.values.file_id ?? "", row.values, Boolean(row.stored));
   } catch (error) {
     return errorResponse(error);
   }
