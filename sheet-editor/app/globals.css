@@ -225,6 +225,44 @@ h1 {
   margin-top: 10px;
 }
 
+.category-filter {
+  grid-column: 1 / -1;
+}
+
+.category-field {
+  grid-column: 1 / -1;
+}
+
+.choice-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.choice-buttons button {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 7px 11px;
+  font-size: 0.82rem;
+}
+
+.choice-buttons button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.choice-buttons button.archive {
+  border-style: dashed;
+}
+
+.choice-buttons button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 .banner {
   background: #f8e8dc;
   color: var(--warn);
