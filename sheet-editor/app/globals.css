@@ -258,6 +258,18 @@ h1 {
   border-style: dashed;
 }
 
+.exclude-label {
+  margin: 8px 0 4px;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.choice-buttons.exclude button[aria-pressed="true"] {
+  background: #f8e8dc;
+  color: var(--warn);
+  border-color: var(--warn);
+}
+
 .choice-buttons button:disabled {
   opacity: 0.6;
   cursor: default;
