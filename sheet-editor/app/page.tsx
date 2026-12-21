@@ -68,7 +68,13 @@ function ChoiceButtons({
   );
 }
 
-function matches(row: SheetRow, headers: string[], query: string, filters: Record<string, string>): boolean {
+function matches(
+  row: SheetRow,
+  headers: string[],
+  query: string,
+  filters: Record<string, string>,
+  excluded: Record<string, string[]>,
+): boolean {
   if (query) {
     const hay = headers.map((key) => row.values[key] ?? "").join(" ").toLowerCase();
     if (!hay.includes(query)) return false;
@@ -76,7 +82,38 @@ function matches(row: SheetRow, headers: string[], query: string, filters: Recor
   for (const [key, wanted] of Object.entries(filters)) {
     if (wanted && row.values[key] !== wanted) return false;
   }
+  for (const [key, hidden] of Object.entries(excluded)) {
+    if (hidden.includes(row.values[key] ?? "")) return false;
+  }
   return true;
+}
+
+function ExcludeButtons({
+  label,
+  choices,
+  excluded,
+  onToggle,
+}: {
+  label: string;
+  choices: string[];
+  excluded: string[];
+  onToggle: (value: string) => void;
+}) {
+  return (
+    <div className="choice-buttons exclude" role="group" aria-label={`exclude ${label}`}>
+      {choices.map((choice) => (
+        <button
+          key={choice}
+          type="button"
+          className={choice === "archive" ? "archive" : undefined}
+          aria-pressed={excluded.includes(choice)}
+          onClick={() => onToggle(choice)}
+        >
+          {choice === "archive" ? "Archive" : choice}
+        </button>
+      ))}
+    </div>
+  );
 }
 
 export default function HomePage() {
@@ -88,6 +125,7 @@ export default function HomePage() {
   const [tab, setTab] = useState("Boldwool Content Index");
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState<Record<string, string>>({});
+  const [excluded, setExcluded] = useState<Record<string, string[]>>({});
   const [visible, setVisible] = useState(PAGE);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -135,8 +173,8 @@ export default function HomePage() {
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return rows.filter((row) => matches(row, headers, needle, filters));
-  }, [rows, headers, query, filters]);
+    return rows.filter((row) => matches(row, headers, needle, filters, excluded));
+  }, [rows, headers, query, filters, excluded]);
 
   function openEdit(row: SheetRow) {
     setDraft({ ...row.values });
@@ -231,6 +269,20 @@ export default function HomePage() {
                     emptyLabel="All"
                     onPick={(value) => {
                       setFilters((current) => ({ ...current, [key]: value }));
+                      setVisible(PAGE);
+                    }}
+                  />
+                  <p className="exclude-label">exclude {key}</p>
+                  <ExcludeButtons
+                    label={key}
+                    choices={key === "topic" ? topicChoices(options.topic) : categoryChoices(options.category)}
+                    excluded={excluded[key] ?? []}
+                    onToggle={(value) => {
+                      setExcluded((current) => {
+                        const hidden = current[key] ?? [];
+                        const next = hidden.includes(value) ? hidden.filter((item) => item !== value) : [...hidden, value];
+                        return { ...current, [key]: next };
+                      });
                       setVisible(PAGE);
                     }}
                   />
