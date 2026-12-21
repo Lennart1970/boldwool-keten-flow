@@ -88,3 +88,58 @@ export function columnsFor(headers: string[]): Column[] {
 export function emptyValues(headers: string[]): Record<string, string> {
   return Object.fromEntries(headers.map((key) => [key, ""]));
 }
+
+const MONTH_LABELS: Record<string, string> = {
+  "01": "January",
+  "02": "February",
+  "03": "March",
+  "04": "April",
+  "05": "May",
+  "06": "June",
+  "07": "July",
+  "08": "August",
+  "09": "September",
+  "10": "October",
+  "11": "November",
+  "12": "December",
+};
+
+export function modifiedDateParts(date: string): { year: string; month: string } | null {
+  const match = /^(\d{4})-(\d{2})/.exec(date.trim());
+  if (!match) return null;
+  return { year: match[1], month: match[2] };
+}
+
+export function monthLabel(month: string): string {
+  return MONTH_LABELS[month] ?? month;
+}
+
+export type ModifiedDateOptions = {
+  years: string[];
+  allMonths: string[];
+  monthsByYear: Map<string, string[]>;
+};
+
+export function modifiedDateOptionsFromRows(rows: SheetRow[]): ModifiedDateOptions {
+  const yearSet = new Set<string>();
+  const monthSet = new Set<string>();
+  const byYear = new Map<string, Set<string>>();
+  for (const row of rows) {
+    const parts = modifiedDateParts(row.values.modified_date ?? "");
+    if (!parts) continue;
+    yearSet.add(parts.year);
+    monthSet.add(parts.month);
+    const months = byYear.get(parts.year) ?? new Set<string>();
+    months.add(parts.month);
+    byYear.set(parts.year, months);
+  }
+  const monthsByYear = new Map<string, string[]>();
+  for (const [year, months] of byYear) {
+    monthsByYear.set(year, [...months].sort());
+  }
+  return {
+    years: [...yearSet].sort((a, b) => b.localeCompare(a)),
+    allMonths: [...monthSet].sort(),
+    monthsByYear,
+  };
+}

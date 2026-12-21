@@ -9,6 +9,9 @@ import {
   emptyValues,
   type Column,
   type SheetRow,
+  modifiedDateOptionsFromRows,
+  modifiedDateParts,
+  monthLabel,
 } from "../lib/columns";
 import { FilePreviewButton, FilePreviewPanel } from "./file-preview";
 import { ImagePreview, isImageRow } from "./image-preview";
@@ -74,6 +77,7 @@ function matches(
   query: string,
   filters: Record<string, string>,
   excluded: Record<string, string[]>,
+  dateFilters: { year: string; month: string },
 ): boolean {
   if (query) {
     const hay = headers.map((key) => row.values[key] ?? "").join(" ").toLowerCase();
@@ -84,6 +88,12 @@ function matches(
   }
   for (const [key, hidden] of Object.entries(excluded)) {
     if (hidden.includes(row.values[key] ?? "")) return false;
+  }
+  if (dateFilters.year || dateFilters.month) {
+    const parts = modifiedDateParts(row.values.modified_date ?? "");
+    if (!parts) return false;
+    if (dateFilters.year && parts.year !== dateFilters.year) return false;
+    if (dateFilters.month && parts.month !== dateFilters.month) return false;
   }
   return true;
 }
@@ -125,6 +135,7 @@ export default function HomePage() {
   const [tab, setTab] = useState("Boldwool Content Index");
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState<Record<string, string>>({});
+  const [dateFilters, setDateFilters] = useState({ year: "", month: "" });
   const [excluded, setExcluded] = useState<Record<string, string[]>>({});
   const [visible, setVisible] = useState(PAGE);
   const [loading, setLoading] = useState(true);
@@ -170,11 +181,19 @@ export default function HomePage() {
   }, []);
 
   const filterKeys = FILTER_KEYS.filter((key) => headers.includes(key));
+  const showDateFilters = headers.includes("modified_date");
+  const dateOptions = useMemo(() => modifiedDateOptionsFromRows(rows), [rows]);
+  const monthChoices = useMemo(() => {
+    if (dateFilters.year) {
+      return dateOptions.monthsByYear.get(dateFilters.year) ?? [];
+    }
+    return dateOptions.allMonths;
+  }, [dateFilters.year, dateOptions]);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return rows.filter((row) => matches(row, headers, needle, filters, excluded));
-  }, [rows, headers, query, filters, excluded]);
+    return rows.filter((row) => matches(row, headers, needle, filters, excluded, dateFilters));
+  }, [rows, headers, query, filters, excluded, dateFilters]);
 
   function openEdit(row: SheetRow) {
     setDraft({ ...row.values });
@@ -307,6 +326,52 @@ export default function HomePage() {
                 </label>
               ),
             )}
+            {showDateFilters ? (
+              <>
+                <label>
+                  year
+                  <select
+                    value={dateFilters.year}
+                    onChange={(event) => {
+                      const year = event.target.value;
+                      setDateFilters((current) => {
+                        let month = current.month;
+                        if (year && month) {
+                          const allowed = dateOptions.monthsByYear.get(year) ?? [];
+                          if (!allowed.includes(month)) month = "";
+                        }
+                        return { year, month };
+                      });
+                      setVisible(PAGE);
+                    }}
+                  >
+                    <option value="">All</option>
+                    {dateOptions.years.map((year) => (
+                      <option key={year} value={year}>
+                        {year}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  month
+                  <select
+                    value={dateFilters.month}
+                    onChange={(event) => {
+                      setDateFilters((current) => ({ ...current, month: event.target.value }));
+                      setVisible(PAGE);
+                    }}
+                  >
+                    <option value="">All</option>
+                    {monthChoices.map((month) => (
+                      <option key={month} value={month}>
+                        {monthLabel(month)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </>
+            ) : null}
           </div>
         </>
       )}
