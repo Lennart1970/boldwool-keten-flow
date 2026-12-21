@@ -225,11 +225,11 @@ h1 {
   margin-top: 10px;
 }
 
-.category-filter {
+.choice-filter {
   grid-column: 1 / -1;
 }
 
-.category-field {
+.choice-field {
   grid-column: 1 / -1;
 }
 

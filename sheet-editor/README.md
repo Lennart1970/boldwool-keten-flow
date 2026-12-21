@@ -8,9 +8,9 @@ The public repo does not include index row contents. Do not commit secrets or th
 
 The editor shows `file_id`, `name`, `url`, `category`, `mime_type`, `size_bytes`, `modified_date`, `original_folder`, `original_path`, `summary`, `topic`, `has_people`, `orientation`, `quality`, `tags`, `usage_status`, and `wool`.
 
-Category and topic choices include `test`, even when no row currently uses that value.
+Category and topic choices include `test`, even when no row currently uses that value. Topic choices also include `bodywarmer`.
 
-On each card, in the row editor, and in the category filter, category is a set of buttons. The choices are the category values already in the index, plus `test` and Archive. Choosing a category button on a card saves that category the same way the previous dropdown did. Archive saves `archive` in the category field, replacing the previous category. The index has no separate archive column. A row keeps its other fields when its category changes. Existing category values stay available, including values that no longer match the current button list.
+On each card, in the row editor, and in the category and topic filters, category and topic are sets of buttons. Category choices are the category values already in the index, plus `test` and Archive. Topic choices are the topic values already in the index, plus `test` and `bodywarmer`. Choosing a category or topic button on a card saves that field the same way the previous dropdown did. Archive saves `archive` in the category field, replacing the previous category. The index has no separate archive column. A row keeps its other fields when its category or topic changes. Existing values stay available, including values that no longer match the current button list.
 
 ## File previews
 

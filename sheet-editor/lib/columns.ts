@@ -33,6 +33,8 @@ export const QUICK_KEYS = ["category", "topic", "has_people", "quality", "usage_
 
 export const CATEGORY_TEST = "test";
 export const CATEGORY_ARCHIVE = "archive";
+export const TOPIC_TEST = "test";
+export const TOPIC_BODYWARMER = "bodywarmer";
 
 export function categoryChoices(options: string[] | undefined, current = ""): string[] {
   const set = new Set((options ?? []).filter(Boolean));
@@ -44,6 +46,14 @@ export function categoryChoices(options: string[] | undefined, current = ""): st
     if (b === CATEGORY_ARCHIVE) return -1;
     return a.localeCompare(b);
   });
+}
+
+export function topicChoices(options: string[] | undefined, current = ""): string[] {
+  const set = new Set((options ?? []).filter(Boolean));
+  set.add(TOPIC_TEST);
+  set.add(TOPIC_BODYWARMER);
+  if (current) set.add(current);
+  return [...set].sort((a, b) => a.localeCompare(b));
 }
 
 export type FieldKind = "text" | "url" | "number" | "date" | "multiline" | "choice";
