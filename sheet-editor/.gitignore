@@ -1,0 +1,9 @@
+node_modules
+.next
+out
+*.tsbuildinfo
+*.local
+.env
+.env.*
+AGENTS.md
+*.xlsx
