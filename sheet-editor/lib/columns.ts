@@ -34,7 +34,7 @@ export const QUICK_KEYS = ["category", "topic", "has_people", "quality", "usage_
 export const CATEGORY_TEST = "test";
 export const CATEGORY_ARCHIVE = "archive";
 export const TOPIC_TEST = "test";
-export const TOPIC_BODYWARMER = "bodywarmer";
+export const TOPIC_BODYWARMER = "Bodywarmer";
 
 export function categoryChoices(options: string[] | undefined, current = ""): string[] {
   const set = new Set((options ?? []).filter(Boolean));
