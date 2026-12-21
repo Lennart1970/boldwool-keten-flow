@@ -117,7 +117,10 @@ export default function CollectionPage() {
             <article className="collection-card" key={row.values.file_id}>
               <CollectionImage row={row} />
               <h2>{row.values.name || "(no name)"}</h2>
-              {row.values.summary ? <p className="collection-summary">{row.values.summary}</p> : null}
+              <div className="collection-description">
+                <span className="collection-description-label">Description</span>
+                <p>{row.values.summary?.trim() || "—"}</p>
+              </div>
               <div className="meta">
                 {row.values.topic ? <span className="chip">{row.values.topic}</span> : null}
                 {when ? (
