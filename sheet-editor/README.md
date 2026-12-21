@@ -1,24 +1,24 @@
 # Sheet editor
 
-Small editor for the Boldwool file-index workbook. Open `00_Index_All_Flat.xlsx`, change column values or add a row, then download the updated workbook.
+Small editor for the Boldwool content index. It loads rows from Supabase table `items` and saves edits back to that table.
 
-The public repo does not include the workbook. Do not commit it.
+The public repo does not include index row contents. Do not commit secrets or the workbook.
 
 ## Columns
 
-Tab `00_Index_All_Flat`. The editor uses the header row in the uploaded file. That file currently includes:
+The editor shows `file_id`, `name`, `url`, `category`, `mime_type`, `size_bytes`, `modified_date`, `original_folder`, `original_path`, `summary`, `topic`, `has_people`, `orientation`, `quality`, `tags`, `usage_status`, and `wool`.
 
-`name`, `file_id`, `url`, `status`, `category`, `mime_type`, `size_bytes`, `modified_date`, `original_folder`, `original_path`, `summary`, `topic`, `has_people`, `orientation`, `quality`, `tags`, `usage_status`, `wool`
+Category and topic choices include `test`, even when no row currently uses that value.
 
 ## Image previews
 
-When a row is an image, the list and the row editor ask the local editor for a preview. The editor serves a thumbnail fetched with the connected Google Drive access. Drive files stay private. If the thumbnail is not available, the editor shows a short fallback message instead of a broken image.
+When a row is an image, the list and the row editor ask the server for a preview. The server returns the stored preview from `previews` when one is present. If no stored preview is available, the editor shows a short fallback message instead of a broken image.
 
 ## Load and save
 
-The browser uploads the workbook to the server. Edits are written into an in-memory working copy. Download saves that copy as an `.xlsx` file. The original upload is not overwritten.
+The server reads `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` from the environment. Those values stay on the server. If either variable is missing, the editor says so and does not invent rows.
 
-For a local run, set `WORKBOOK_PATH` to a copy of the workbook. The server reads that copy and still does not write back to it.
+Anyone who can open the editor can load and change index rows. The public deployment has no sign-in.
 
 ## Local
 

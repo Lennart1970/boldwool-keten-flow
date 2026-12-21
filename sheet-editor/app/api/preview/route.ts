@@ -1,7 +1,5 @@
-import { ensureSession } from "../../../lib/workbook";
 import { errorResponse, viewerSub } from "../../../lib/http";
-import { readPreview } from "../../../lib/preview-cache";
-import { WorkbookError } from "../../../lib/xlsx";
+import { itemAt, readStoredPreview, WorkbookError } from "../../../lib/items";
 
 export const dynamic = "force-dynamic";
 
@@ -17,22 +15,21 @@ export async function GET(request: Request) {
   if (sub instanceof Response) return sub;
   try {
     const rowNumber = Number(new URL(request.url).searchParams.get("row"));
-    if (!Number.isInteger(rowNumber) || rowNumber < 2) {
+    if (!Number.isInteger(rowNumber) || rowNumber < 1) {
       throw new WorkbookError("Preview row is missing.");
     }
-    const session = await ensureSession(sub);
-    const row = session.rows.find((item) => item.rowNumber === rowNumber);
-    if (!row || !isImageRow(row.values)) {
+    const row = await itemAt(rowNumber);
+    if (!isImageRow(row.values)) {
       throw new WorkbookError("No image preview for that row.", 404);
     }
-    const bytes = await readPreview(rowNumber);
-    if (!bytes) {
+    const preview = await readStoredPreview(row.values.file_id ?? "");
+    if (!preview) {
       throw new WorkbookError("Preview unavailable. The image may be private or the link did not load.", 404);
     }
-    return new Response(new Uint8Array(bytes), {
+    return new Response(new Uint8Array(preview.bytes), {
       headers: {
         "cache-control": "private, no-store",
-        "content-type": "image/jpeg",
+        "content-type": preview.mimeType,
       },
     });
   } catch (error) {

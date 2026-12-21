@@ -1,5 +1,5 @@
 import { requireIdentity } from "../cursor/identity";
-import { WorkbookError } from "./workbook";
+import { WorkbookError } from "./errors";
 
 export async function viewerSub(request: Request): Promise<string | Response> {
   const identity = await requireIdentity(request);
@@ -11,7 +11,7 @@ export async function guardWrite(request: Request): Promise<string | Response> {
   const identity = await requireIdentity(request);
   if (identity instanceof Response) return identity;
   if (identity.stage === "preview") {
-    return json({ error: "Preview cannot change the workbook." }, 403);
+    return json({ error: "Preview cannot change the index." }, 403);
   }
   return identity.sub;
 }

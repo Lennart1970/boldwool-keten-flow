@@ -39,12 +39,11 @@ export default function HomePage() {
   const [rows, setRows] = useState<SheetRow[]>([]);
   const [options, setOptions] = useState<Record<string, string[]>>({});
   const [fileName, setFileName] = useState("");
-  const [tab, setTab] = useState("00_Index_All_Flat");
+  const [tab, setTab] = useState("Boldwool Content Index");
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState<Record<string, string>>({});
   const [visible, setVisible] = useState(PAGE);
   const [loading, setLoading] = useState(true);
-  const [needsFile, setNeedsFile] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [editor, setEditor] = useState<{ mode: "edit" | "add"; row?: SheetRow } | null>(null);
@@ -58,7 +57,6 @@ export default function HomePage() {
     setOptions(body.options);
     setFileName(body.fileName ?? "");
     setTab(body.tab);
-    setNeedsFile(false);
   }
 
   async function load() {
@@ -67,15 +65,10 @@ export default function HomePage() {
     try {
       const response = await fetch("/api/sheet", { cache: "no-store" });
       const body = (await response.json()) as SheetPayload;
-      if (response.status === 409) {
-        setRows([]);
-        setNeedsFile(true);
-        setError(body.error || "Open the Excel workbook to load its rows.");
-        return;
-      }
       if (!response.ok) {
         setRows([]);
-        setError(body.error || "Could not load the workbook.");
+        setHeaders([]);
+        setError(body.error || "Could not load rows from Supabase.");
         return;
       }
       applyPayload(body);
@@ -110,50 +103,6 @@ export default function HomePage() {
     setNotice("");
   }
 
-  async function openFile(file: File) {
-    setLoading(true);
-    setError("");
-    setNotice("");
-    try {
-      const form = new FormData();
-      form.set("workbook", file);
-      const response = await fetch("/api/sheet", { method: "POST", body: form });
-      const body = (await response.json()) as SheetPayload;
-      if (!response.ok) {
-        setError(body.error || "Could not open that workbook.");
-        return;
-      }
-      applyPayload(body);
-      setNotice(`Loaded ${body.rows.length} rows from the workbook.`);
-    } catch {
-      setError("Could not open that workbook.");
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function download() {
-    setError("");
-    try {
-      const response = await fetch("/api/sheet?download=1", { cache: "no-store" });
-      if (!response.ok) {
-        const body = (await response.json()) as { error?: string };
-        setError(body.error || "Download failed.");
-        return;
-      }
-      const blob = await response.blob();
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = fileName || "00_Index_All_Flat.xlsx";
-      link.click();
-      URL.revokeObjectURL(url);
-      setNotice("Downloaded the updated workbook.");
-    } catch {
-      setError("Download failed.");
-    }
-  }
-
   async function save(values: Record<string, string>, row?: SheetRow) {
     setSaving(true);
     setError("");
@@ -177,7 +126,7 @@ export default function HomePage() {
         if (!row) return [...current, body.row!];
         return current.map((item) => (item.rowNumber === row.rowNumber ? body.row! : item));
       });
-      setNotice(row ? `Saved row ${body.row.rowNumber} to the workbook.` : `Added row ${body.row.rowNumber} to the workbook.`);
+      setNotice(row ? `Saved row ${body.row.rowNumber} to the index.` : `Added row ${body.row.rowNumber} to the index.`);
       setEditor(null);
       void load();
       return true;
@@ -201,34 +150,16 @@ export default function HomePage() {
         <div>
           <h1>Index editor</h1>
           <p className="sub">
-            Workbook tab {tab}. Saves update the working file. Download it when you are done.
+            {tab}. Rows load from Supabase. Saves update the index.
           </p>
         </div>
-        {rows.length > 0 ? (
-          <button className="ghost" onClick={() => void download()}>
-            Download
-          </button>
-        ) : null}
       </header>
-
-      <label className="filepick">
-        Open workbook
-        <input
-          type="file"
-          accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            if (file) void openFile(file);
-            event.target.value = "";
-          }}
-        />
-      </label>
 
       {error ? <div className="banner">{error}</div> : null}
       {notice ? <div className="ok">{notice}</div> : null}
-      {fileName ? <p className="muted">Working file: {fileName}</p> : null}
+      {fileName ? <p className="muted">Source: {fileName}</p> : null}
 
-      {needsFile || rows.length === 0 ? null : (
+      {rows.length === 0 ? null : (
         <>
           <input
             className="search"
@@ -277,7 +208,6 @@ export default function HomePage() {
               <h2>{row.values.name || "(no name)"}</h2>
               <div className="meta">
                 <span className="chip">row {row.rowNumber}</span>
-                {row.values.status ? <span className="chip">{row.values.status}</span> : null}
                 {row.values.topic ? <span className="chip">{row.values.topic}</span> : null}
                 {row.values.quality ? <span className="chip">{row.values.quality}</span> : null}
                 {row.values.wool ? <span className="chip">wool {row.values.wool}</span> : null}
@@ -378,7 +308,7 @@ export default function HomePage() {
                 Cancel
               </button>
               <button className="primary" disabled={saving} onClick={() => void save(draft, editor.row)}>
-                {saving ? "Saving…" : "Save to workbook"}
+                {saving ? "Saving…" : "Save to index"}
               </button>
             </div>
           </div>

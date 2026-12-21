@@ -13,7 +13,7 @@ export function isImageRow(values: Record<string, string>): boolean {
 }
 
 export function previewSrc(values: Record<string, string>, rowNumber?: number): string {
-  if (rowNumber && rowNumber >= 2) return `/api/preview?row=${rowNumber}`;
+  if (rowNumber && rowNumber >= 1) return `/api/preview?row=${rowNumber}`;
   const fileId = (values.file_id ?? "").trim();
   if (FILE_ID.test(fileId) || /^https:\/\//i.test((values.url ?? "").trim())) return "";
   return "";

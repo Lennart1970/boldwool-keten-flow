@@ -1,10 +1,9 @@
-export const SHEET_TITLE = "00_Index_All_Flat";
+export const SHEET_TITLE = "Boldwool Content Index";
 
 export const KNOWN_KINDS: Record<string, "text" | "url" | "number" | "date" | "multiline" | "choice"> = {
   name: "text",
   file_id: "text",
   url: "url",
-  status: "choice",
   category: "choice",
   mime_type: "choice",
   size_bytes: "text",
@@ -22,7 +21,6 @@ export const KNOWN_KINDS: Record<string, "text" | "url" | "number" | "date" | "m
 };
 
 export const FILTER_KEYS = [
-  "status",
   "wool",
   "topic",
   "quality",
@@ -31,7 +29,7 @@ export const FILTER_KEYS = [
   "has_people",
 ];
 
-export const QUICK_KEYS = ["status", "category", "topic", "has_people", "quality", "usage_status", "wool"];
+export const QUICK_KEYS = ["category", "topic", "has_people", "quality", "usage_status", "wool"];
 
 export type FieldKind = "text" | "url" | "number" | "date" | "multiline" | "choice";
 
