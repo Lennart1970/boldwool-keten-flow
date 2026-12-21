@@ -225,8 +225,15 @@ h1 {
   margin-top: 10px;
 }
 
-.choice-filter {
+.choice-filter,
+.date-filter {
   grid-column: 1 / -1;
+}
+
+.date-filter {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 }
 
 .choice-field {
