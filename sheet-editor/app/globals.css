@@ -158,6 +158,14 @@ h1 {
   overflow-wrap: anywhere;
 }
 
+.file-link {
+  margin: 8px 0 0;
+}
+
+.file-link a {
+  color: var(--accent);
+}
+
 .meta {
   display: flex;
   flex-wrap: wrap;

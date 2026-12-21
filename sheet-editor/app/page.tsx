@@ -215,6 +215,13 @@ export default function HomePage() {
                 {row.values.modified_date ? <span className="chip">{row.values.modified_date}</span> : null}
               </div>
             </button>
+            {/^https?:\/\//i.test(row.values.url ?? "") ? (
+              <p className="file-link">
+                <a href={row.values.url} target="_blank" rel="noreferrer" onClick={(event) => event.stopPropagation()}>
+                  Open file
+                </a>
+              </p>
+            ) : null}
             <div className="quick">
               {columns.filter((column) => column.quick).map((column) => (
                 <label className="field" key={column.key}>
