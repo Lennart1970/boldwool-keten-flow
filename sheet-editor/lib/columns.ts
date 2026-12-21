@@ -34,7 +34,8 @@ export const QUICK_KEYS = ["category", "topic", "has_people", "quality", "usage_
 export const CATEGORY_TEST = "test";
 export const CATEGORY_ARCHIVE = "archive";
 export const TOPIC_TEST = "test";
-export const TOPIC_BODYWARMER = "bodywarmer";
+export const TOPIC_BODYWARMER = "Bodywarmer";
+export const TOPIC_ARNHEM = "arnhem";
 
 export function categoryChoices(options: string[] | undefined, current = ""): string[] {
   const set = new Set((options ?? []).filter(Boolean));
@@ -52,6 +53,7 @@ export function topicChoices(options: string[] | undefined, current = ""): strin
   const set = new Set((options ?? []).filter(Boolean));
   set.add(TOPIC_TEST);
   set.add(TOPIC_BODYWARMER);
+  set.add(TOPIC_ARNHEM);
   if (current) set.add(current);
   return [...set].sort((a, b) => a.localeCompare(b));
 }
