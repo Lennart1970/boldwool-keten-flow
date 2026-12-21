@@ -118,6 +118,21 @@ export function normalizeValues(headers: string[], input: unknown): Record<strin
   return values;
 }
 
+export async function loadItemsByFileIds(fileIds: string[]): Promise<SheetRow[]> {
+  const ids = [...new Set(fileIds.map((id) => id.trim()).filter(Boolean))];
+  if (ids.length === 0) return [];
+  const supabase = supabaseAdmin();
+  const { data, error } = await supabase.from("items").select(ITEM_SELECT).in("file_id", ids);
+  if (error) throw new WorkbookError("Could not load rows from Supabase.", 502);
+  const records = (data ?? []) as unknown as ItemRecord[];
+  const byId = new Map(records.map((record) => [text(record.file_id), record]));
+  return fileIds.map((fileId, index) => {
+    const record = byId.get(fileId.trim());
+    if (!record) throw new WorkbookError(`Collection item is missing from the index (${fileId}).`, 404);
+    return toRow(record, index);
+  });
+}
+
 export async function loadItems(): Promise<SheetRow[]> {
   const supabase = supabaseAdmin();
   const records: ItemRecord[] = [];

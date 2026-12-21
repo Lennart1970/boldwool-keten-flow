@@ -255,7 +255,8 @@ export default function HomePage() {
         <div>
           <h1>Index editor</h1>
           <p className="sub">
-            {tab}. Rows load from Supabase. Saves update the index.
+            {tab}. Rows load from Supabase. Saves update the index.{" "}
+            <a href="/collections/1">Collection 1</a>
           </p>
         </div>
       </header>
