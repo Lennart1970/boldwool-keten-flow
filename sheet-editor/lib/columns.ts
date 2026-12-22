@@ -45,7 +45,6 @@ export const SEMSIM_GROUPS = [
   "Graphics and posters",
   "Notes and orders",
   "People and farm",
-  "Quote cards",
   "Raw wool",
   "Sneakers",
 ] as const;
