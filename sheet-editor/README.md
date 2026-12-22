@@ -4,6 +4,8 @@ Small editor for the Boldwool content index. It loads rows from Supabase table `
 
 The public repo does not include index row contents. Do not commit secrets or the workbook.
 
+Live schema for `public.items` is recorded in [`../supabase/migrations`](../supabase/migrations). Besides the editor columns, each row can also have `status`, `content_sha256`, storage fields (`storage_bucket`, `storage_path`, `storage_mime_type`, `storage_size_bytes`, `storage_synced_at`, `storage_error`), and image-vector fields (`image_embedding`, `image_embedding_model`). Similar-image lookups use RPCs `match_similar_images` and `find_similar_to_item`. Types for those columns and RPCs are in `lib/database.types.ts`. Stored files stay in the private bucket `boldwool-files`.
+
 ## Columns
 
 The editor shows `file_id`, `name`, `url`, `category`, `mime_type`, `size_bytes`, `modified_date`, `original_folder`, `original_path`, `summary`, `topic`, `has_people`, `orientation`, `quality`, `tags`, `usage_status`, and `wool`.
