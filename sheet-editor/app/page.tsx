@@ -391,9 +391,10 @@ export default function HomePage() {
             <button className="card" style={{ border: 0, padding: 0, boxShadow: "none" }} onClick={() => openEdit(row)}>
               {isImageRow(row.values) ? <ImagePreview values={row.values} rowNumber={row.rowNumber} size="thumb" /> : null}
               <h2>{row.values.name || "(no name)"}</h2>
-              {row.values.summary?.trim() ? (
-                <p className="card-description">{row.values.summary.trim()}</p>
-              ) : null}
+              <div className="card-description-block">
+                <span className="description-label">Description</span>
+                <p>{row.values.summary?.trim() || "—"}</p>
+              </div>
               <div className="meta">
                 <span className="chip">row {row.rowNumber}</span>
                 {row.values.topic ? <span className="chip">{row.values.topic}</span> : null}

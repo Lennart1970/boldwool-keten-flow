@@ -118,7 +118,7 @@ export default function CollectionPage() {
               <CollectionImage row={row} />
               <h2>{row.values.name || "(no name)"}</h2>
               <div className="collection-description">
-                <span className="collection-description-label">Description</span>
+                <span className="description-label">Description</span>
                 <p>{row.values.summary?.trim() || "—"}</p>
               </div>
               <div className="meta">
