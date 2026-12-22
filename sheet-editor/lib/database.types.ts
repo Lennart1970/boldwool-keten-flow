@@ -33,6 +33,7 @@ export type Database = {
           preview_path: string | null;
           quality: string;
           search_vector: unknown;
+          semsim_group: string | null;
           size_bytes: string;
           status: string | null;
           storage_bucket: string | null;
@@ -72,6 +73,7 @@ export type Database = {
           preview_path?: string | null;
           quality?: string;
           search_vector?: never;
+          semsim_group?: string | null;
           size_bytes?: string;
           status?: string | null;
           storage_bucket?: string | null;
@@ -111,6 +113,7 @@ export type Database = {
           preview_path?: string | null;
           quality?: string;
           search_vector?: never;
+          semsim_group?: string | null;
           size_bytes?: string;
           status?: string | null;
           storage_bucket?: string | null;
