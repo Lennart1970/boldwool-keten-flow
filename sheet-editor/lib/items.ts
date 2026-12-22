@@ -79,6 +79,7 @@ export function optionsFromRows(headers: string[], rows: SheetRow[]): Record<str
     if (header === "category" || header === "topic") set.add("test");
     if (header === "topic") set.add("bodywarmer");
     if (header === "topic") set.add("arnhem");
+    if (header === "topic") set.add("woollen hat");
     if (header === "category") set.add("archive");
     if (header === "semsim_group") {
       for (const group of SEMSIM_GROUPS) set.add(group);

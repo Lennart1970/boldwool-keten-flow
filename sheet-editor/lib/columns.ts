@@ -38,6 +38,7 @@ export const CATEGORY_ARCHIVE = "archive";
 export const TOPIC_TEST = "test";
 export const TOPIC_BODYWARMER = "bodywarmer";
 export const TOPIC_ARNHEM = "arnhem";
+export const TOPIC_WOOLLEN_HAT = "woollen hat";
 export const SEMSIM_GROUPS = [
   "SemSim-1",
   "SemSim-2",
@@ -66,6 +67,7 @@ export function topicChoices(options: string[] | undefined, current = ""): strin
   set.add(TOPIC_TEST);
   set.add(TOPIC_BODYWARMER);
   set.add(TOPIC_ARNHEM);
+  set.add(TOPIC_WOOLLEN_HAT);
   if (current) set.add(current);
   return [...set].sort((a, b) => a.localeCompare(b));
 }
