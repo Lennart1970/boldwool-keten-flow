@@ -18,7 +18,11 @@ On each card, in the row editor, and in the category, topic, and SemSim filters,
 
 When a row's file is stored in the private Supabase bucket `boldwool-files`, the card and the row editor show Preview. Preview opens the stored file in the editor. Images, PDFs, video, audio, and text can be shown in the browser. Other stored types can still be opened from that panel.
 
-When a row is an image, the list and the row editor also ask the server for a thumbnail. The server uses the stored file when that file is an image, and otherwise uses the cached preview from `previews` when one is present. HEIC and HEIF images are converted to JPEG for the thumbnail and the preview panel. The original stored file is unchanged. If no stored preview is available, the editor shows a short fallback message instead of a broken image.
+When a row is an image, the list and collection grid ask the server for a low-resolution thumbnail. If a low-res copy is stored, the card uses that copy. If no low-res copy exists yet, the server falls back to the existing preview: the stored file when that file is an image, otherwise the cached preview from `previews` when one is present. The row editor image and the Preview panel still use the existing full-file preview. HEIC and HEIF images are converted to JPEG for the thumbnail and the preview panel. The original stored file is unchanged.
+
+Low-res copies are JPEG files with a longest edge of 480 pixels. They live in the private bucket `boldwool-files` under `_lowres/{file_id}.jpg`. `items.low_res_path` records that object. Original `storage_path` objects are never overwritten.
+
+`GET /api/low-res` reports how many stored images still need a low-res copy. `POST /api/low-res` defaults to a dry run. To generate copies, send `{ "dryRun": false, "limit": 10 }`. Each run writes at most 25 new objects and skips files that already have a low-res copy. Apply `supabase/migrations/20261222152000_add_low_res_columns_to_items.sql` before a live generate.
 
 Rows whose file is not in Supabase still show Open file, which opens the row URL in a new tab.
 

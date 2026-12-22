@@ -15,6 +15,7 @@ These files were added after the live database already had the schema. Do not tr
 | `20261221174428_add_content_sha256_to_items.sql` | `items.content_sha256` and index `items_content_sha256_idx` |
 | `20261221174711_add_semantic_image_vectors.sql` | `vector` extension, `image_embedding vector(512)`, HNSW index, RPCs `match_similar_images` and `find_similar_to_item` |
 | `20261222141609_add_semsim_group_to_items.sql` | Nullable `items.semsim_group` for SemSim-1 through SemSim-8 |
+| `20261222152000_add_low_res_columns_to_items.sql` | Additive `low_res_*` columns on `items` for stored JPEG thumbnails |
 
 The storage-column migration is the only file whose timestamp is not already in live `schema_migrations`. Those columns and the private bucket were already live.
 
