@@ -1,4 +1,4 @@
-import { errorResponse, viewerSub } from "../../../lib/http";
+import { errorResponse } from "../../../lib/http";
 import { fileResponseMime, readStoredFile, WorkbookError } from "../../../lib/items";
 
 export const dynamic = "force-dynamic";
@@ -9,8 +9,6 @@ function downloadName(name: string): string {
 }
 
 export async function GET(request: Request) {
-  const sub = await viewerSub(request);
-  if (sub instanceof Response) return sub;
   try {
     const fileId = new URL(request.url).searchParams.get("file_id")?.trim() ?? "";
     if (!fileId) throw new WorkbookError("File id is missing.");

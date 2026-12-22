@@ -129,6 +129,53 @@ button {
   margin-bottom: 14px;
 }
 
+.top > div {
+  min-width: 0;
+}
+
+.session-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.session-bar a {
+  color: var(--accent);
+}
+
+.session-bar .muted {
+  margin: 0;
+  max-width: 220px;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.login-page {
+  max-width: 420px;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 8px 0 16px;
+}
+
+.login-form .primary {
+  border: 0;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.login-form .primary:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 h1 {
   margin: 0;
   font-size: 1.45rem;

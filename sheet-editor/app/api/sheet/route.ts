@@ -1,5 +1,5 @@
 import { columnsFor } from "../../../lib/columns";
-import { errorResponse, guardWrite, json, readJson, viewerSub } from "../../../lib/http";
+import { errorResponse, guardWrite, json, readJson } from "../../../lib/http";
 import {
   ITEM_HEADERS,
   appendItem,
@@ -26,9 +26,7 @@ function payload(rows: Awaited<ReturnType<typeof loadItems>>) {
   };
 }
 
-export async function GET(request: Request) {
-  const sub = await viewerSub(request);
-  if (sub instanceof Response) return sub;
+export async function GET() {
   try {
     const rows = await loadItems();
     return json(payload(rows));

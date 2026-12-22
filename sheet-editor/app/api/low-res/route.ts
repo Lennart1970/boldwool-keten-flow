@@ -1,12 +1,10 @@
-import { errorResponse, guardWrite, json, readJson, viewerSub } from "../../../lib/http";
+import { errorResponse, guardWrite, json, readJson } from "../../../lib/http";
 import { generateLowResBatch, countLowResStatus } from "../../../lib/low-res";
 import { WorkbookError } from "../../../lib/items";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(request: Request) {
-  const sub = await viewerSub(request);
-  if (sub instanceof Response) return sub;
+export async function GET() {
   try {
     return json(await countLowResStatus());
   } catch (error) {
