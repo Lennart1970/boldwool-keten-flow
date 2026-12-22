@@ -18,6 +18,7 @@ export const KNOWN_KINDS: Record<string, "text" | "url" | "number" | "date" | "m
   tags: "text",
   usage_status: "choice",
   wool: "choice",
+  semsim_group: "choice",
 };
 
 export const FILTER_KEYS = [
@@ -27,15 +28,26 @@ export const FILTER_KEYS = [
   "usage_status",
   "category",
   "has_people",
+  "semsim_group",
 ];
 
-export const QUICK_KEYS = ["category", "topic", "has_people", "quality", "usage_status", "wool"];
+export const QUICK_KEYS = ["category", "topic", "has_people", "quality", "usage_status", "wool", "semsim_group"];
 
 export const CATEGORY_TEST = "test";
 export const CATEGORY_ARCHIVE = "archive";
 export const TOPIC_TEST = "test";
 export const TOPIC_BODYWARMER = "bodywarmer";
 export const TOPIC_ARNHEM = "arnhem";
+export const SEMSIM_GROUPS = [
+  "SemSim-1",
+  "SemSim-2",
+  "SemSim-3",
+  "SemSim-4",
+  "SemSim-5",
+  "SemSim-6",
+  "SemSim-7",
+  "SemSim-8",
+] as const;
 
 export function categoryChoices(options: string[] | undefined, current = ""): string[] {
   const set = new Set((options ?? []).filter(Boolean));
@@ -56,6 +68,27 @@ export function topicChoices(options: string[] | undefined, current = ""): strin
   set.add(TOPIC_ARNHEM);
   if (current) set.add(current);
   return [...set].sort((a, b) => a.localeCompare(b));
+}
+
+export function semsimChoices(options: string[] | undefined, current = ""): string[] {
+  const set = new Set((options ?? []).filter(Boolean));
+  for (const group of SEMSIM_GROUPS) set.add(group);
+  if (current) set.add(current);
+  return [...set].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+}
+
+export function isButtonChoice(key: string): boolean {
+  return key === "category" || key === "topic" || key === "semsim_group";
+}
+
+export function buttonChoices(
+  key: string,
+  options: Record<string, string[]>,
+  current = "",
+): string[] {
+  if (key === "topic") return topicChoices(options.topic, current);
+  if (key === "semsim_group") return semsimChoices(options.semsim_group, current);
+  return categoryChoices(options.category, current);
 }
 
 export type FieldKind = "text" | "url" | "number" | "date" | "multiline" | "choice";

@@ -1,4 +1,4 @@
-import { kindFor, type SheetRow } from "./columns";
+import { SEMSIM_GROUPS, kindFor, type SheetRow } from "./columns";
 import type { ItemRow } from "./database.types";
 import { WorkbookError } from "./errors";
 import { supabaseAdmin } from "./supabase-admin";
@@ -23,6 +23,7 @@ export const ITEM_HEADERS = [
   "tags",
   "usage_status",
   "wool",
+  "semsim_group",
 ] as const;
 
 const ITEM_SELECT = [...ITEM_HEADERS, "storage_bucket", "storage_path", "storage_mime_type"].join(", ");
@@ -56,11 +57,12 @@ function toRow(record: ItemRecord, index: number): SheetRow {
   };
 }
 
-function editableValues(values: Record<string, string>): Record<string, string> {
-  const next: Record<string, string> = {};
+function editableValues(values: Record<string, string>): Record<string, string | null> {
+  const next: Record<string, string | null> = {};
   for (const header of ITEM_HEADERS) {
     if (header === "file_id") continue;
-    next[header] = values[header] ?? "";
+    const value = values[header] ?? "";
+    next[header] = header === "semsim_group" && !value ? null : value;
   }
   return next;
 }
@@ -78,7 +80,10 @@ export function optionsFromRows(headers: string[], rows: SheetRow[]): Record<str
     if (header === "topic") set.add("bodywarmer");
     if (header === "topic") set.add("arnhem");
     if (header === "category") set.add("archive");
-    options[header] = [...set].sort((a, b) => a.localeCompare(b));
+    if (header === "semsim_group") {
+      for (const group of SEMSIM_GROUPS) set.add(group);
+    }
+    options[header] = [...set].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   }
   return options;
 }
