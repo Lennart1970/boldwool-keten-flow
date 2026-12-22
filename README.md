@@ -21,6 +21,10 @@ Ladder only:
 
 Copy source: [`KETEN-COPY.md`](./KETEN-COPY.md).
 
+## Content index schema
+
+Live Supabase schema for the content index is recorded in [`supabase/migrations`](./supabase/migrations). See [`supabase/README.md`](./supabase/README.md).
+
 ## Develop
 
 ```bash

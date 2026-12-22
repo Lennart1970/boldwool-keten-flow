@@ -1,4 +1,5 @@
 import { kindFor, type SheetRow } from "./columns";
+import type { ItemRow } from "./database.types";
 import { WorkbookError } from "./errors";
 import { supabaseAdmin } from "./supabase-admin";
 
@@ -29,11 +30,8 @@ const PAGE_SIZE = 1000;
 const FILE_ID = /^[A-Za-z0-9_-]{10,128}$/;
 const STORAGE_BUCKET = "boldwool-files";
 
-type ItemRecord = Record<(typeof ITEM_HEADERS)[number], string | null> & {
-  storage_bucket?: string | null;
-  storage_path?: string | null;
-  storage_mime_type?: string | null;
-};
+type ItemRecord = Pick<ItemRow, (typeof ITEM_HEADERS)[number]> &
+  Partial<Pick<ItemRow, "storage_bucket" | "storage_path" | "storage_mime_type">>;
 
 function text(value: string | null | undefined): string {
   return value ?? "";

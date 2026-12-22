@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "./database.types";
 import { WorkbookError } from "./errors";
 
 export const SUPABASE_URL_VAR = "SUPABASE_URL";
@@ -25,7 +26,7 @@ function fetchWithSecretKey(key: string): typeof fetch {
   };
 }
 
-export function supabaseAdmin(): SupabaseClient {
+export function supabaseAdmin(): SupabaseClient<Database> {
   const missing = missingSupabaseConfig();
   if (missing.length > 0) {
     throw new WorkbookError(
