@@ -1,4 +1,4 @@
-import { errorResponse, viewerSub } from "../../../lib/http";
+import { errorResponse } from "../../../lib/http";
 import { heicToJpeg, isHeicFile } from "../../../lib/heic";
 import { itemAt, readStoredFile, readStoredPreview, WorkbookError } from "../../../lib/items";
 import { readStoredLowRes } from "../../../lib/low-res";
@@ -59,8 +59,6 @@ async function previewForFile(fileId: string, values: Record<string, string>, st
 }
 
 export async function GET(request: Request) {
-  const sub = await viewerSub(request);
-  if (sub instanceof Response) return sub;
   try {
     const params = new URL(request.url).searchParams;
     const wantThumb = params.get("size") === "thumb";

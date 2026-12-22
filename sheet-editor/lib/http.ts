@@ -1,19 +1,10 @@
-import { requireIdentity } from "../cursor/identity";
+import { requireEditorUser } from "./editor-session";
 import { WorkbookError } from "./errors";
 
-export async function viewerSub(request: Request): Promise<string | Response> {
-  const identity = await requireIdentity(request);
-  if (identity instanceof Response) return identity;
-  return identity.sub;
-}
-
-export async function guardWrite(request: Request): Promise<string | Response> {
-  const identity = await requireIdentity(request);
-  if (identity instanceof Response) return identity;
-  if (identity.stage === "preview") {
-    return json({ error: "Preview cannot change the index." }, 403);
-  }
-  return identity.sub;
+export async function guardWrite(_request: Request): Promise<string | Response> {
+  const user = await requireEditorUser();
+  if (user instanceof Response) return user;
+  return user.id;
 }
 
 export function json(data: unknown, status = 200): Response {

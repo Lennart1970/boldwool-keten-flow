@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { modifiedDateSummary } from "../../../lib/columns";
 import type { SheetRow } from "../../../lib/columns";
 import { isImageRow } from "../../image-preview";
+import { SessionBar } from "../../session-bar";
 
 type CollectionPayload = {
   id: string;
@@ -106,6 +107,7 @@ export default function CollectionPage() {
             </p>
           ) : null}
         </div>
+        <SessionBar />
       </header>
 
       {body?.error ? <div className="banner">{body.error}</div> : null}

@@ -1,14 +1,12 @@
 import { collectionBySlug } from "../../../../lib/collections";
-import { errorResponse, json, viewerSub } from "../../../../lib/http";
+import { errorResponse, json } from "../../../../lib/http";
 import { loadItemsByFileIds } from "../../../../lib/items";
 
 export const dynamic = "force-dynamic";
 
 type RouteContext = { params: Promise<{ slug: string }> };
 
-export async function GET(request: Request, context: RouteContext) {
-  const sub = await viewerSub(request);
-  if (sub instanceof Response) return sub;
+export async function GET(_request: Request, context: RouteContext) {
   try {
     const { slug } = await context.params;
     const collection = collectionBySlug(slug);

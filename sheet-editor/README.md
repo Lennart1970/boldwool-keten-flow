@@ -30,9 +30,19 @@ Non-image rows show a Google Drive link on the card and in the row editor when `
 
 ## Load and save
 
-The server reads `SUPABASE_URL` and `SUPABASE_SECRET_KEY` from the environment. The secret key stays on the server and is sent only on the `apikey` header. If either variable is missing, the editor says so and does not invent rows.
+The server reads `SUPABASE_URL` and `SUPABASE_SECRET_KEY` from the environment. The secret key stays on the server and is sent only on the `apikey` header. If either variable is missing, the editor says so and does not invent rows. Viewing can still load when those values are present, even if sign-in is not configured yet. Writes then fail until sign-in is configured.
 
-Anyone who can open the editor can load and change index rows. The public deployment has no sign-in.
+## Sign-in
+
+The editor uses Supabase Auth. Viewing, filtering, preview, collection pages, and file reads stay open without sign-in. Adding a row, saving a row, and other index writes require a signed-in session. Unsigned write requests get `401`. The secret key stays on the server. The browser never receives it.
+
+Sign-in also needs `SUPABASE_PUBLISHABLE_KEY`. That publishable key stays on the server. The login form posts email and password to `/api/auth/login`. The server sets a cookie session. `/api/auth/logout` clears it.
+
+Optional `EDITOR_ALLOWED_EMAILS` is a comma-separated list. When it is set, only those emails can use the editor. When it is empty, any signed-in Auth user can use the editor.
+
+This editor does not create accounts and has no sign-up form. Create the user in the Supabase dashboard, with email confirmed. Turn off public sign-ups in Authentication settings so a stranger cannot register and then sign in.
+
+After a deploy, set the Auth Site URL to the editor URL and add that URL to the Auth redirect list.
 
 ## Local
 

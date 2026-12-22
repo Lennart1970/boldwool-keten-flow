@@ -16,6 +16,7 @@ import {
 } from "../lib/columns";
 import { FilePreviewButton, FilePreviewPanel } from "./file-preview";
 import { ImagePreview, isImageRow } from "./image-preview";
+import { redirectIfUnauthorized, SessionBar } from "./session-bar";
 
 type SheetPayload = {
   tab: string;
@@ -222,6 +223,7 @@ export default function HomePage() {
             : { values },
         ),
       });
+      if (redirectIfUnauthorized(response)) return false;
       const body = (await response.json()) as { row?: SheetRow; error?: string };
       if (!response.ok || !body.row) {
         setError(body.error || "Save failed.");
@@ -259,6 +261,7 @@ export default function HomePage() {
             <a href="/collections/1">Collection 1</a>
           </p>
         </div>
+        <SessionBar />
       </header>
 
       {error ? <div className="banner">{error}</div> : null}
