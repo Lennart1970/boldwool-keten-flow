@@ -26,6 +26,8 @@ Low-res copies are JPEG files with a longest edge of 480 pixels. They live in th
 
 Rows whose file is not in Supabase still show Open file, which opens the row URL in a new tab.
 
+Non-image rows show a Google Drive link on the card and in the row editor when `url` is a Drive or Docs location (`drive.google.com` or `docs.google.com`). The link uses that stored URL. Stored non-image rows keep Preview and also show the Drive link. Image rows keep the current thumbnail and Preview behavior. If a non-image row has no Drive location, the editor shows no Drive link and does not build one from `file_id`.
+
 ## Load and save
 
 The server reads `SUPABASE_URL` and `SUPABASE_SECRET_KEY` from the environment. The secret key stays on the server and is sent only on the `apikey` header. If either variable is missing, the editor says so and does not invent rows.

@@ -251,6 +251,11 @@ h1 {
   color: var(--accent);
 }
 
+.file-link a + a,
+.file-link button + a {
+  margin-left: 12px;
+}
+
 .linkish {
   border: 0;
   padding: 0;

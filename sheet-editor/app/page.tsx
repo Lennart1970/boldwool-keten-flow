@@ -412,6 +412,7 @@ export default function HomePage() {
               stored={row.stored}
               url={row.values.url}
               fileId={row.values.file_id}
+              image={isImageRow(row.values)}
               onPreview={() => setPreview(row)}
             />
             <div className="quick">
@@ -529,6 +530,7 @@ export default function HomePage() {
                 stored={editor.row.stored}
                 url={editor.row.values.url}
                 fileId={editor.row.values.file_id}
+                image={isImageRow(editor.row.values)}
                 onPreview={() => setPreview(editor.row!)}
               />
             ) : null}

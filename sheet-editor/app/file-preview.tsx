@@ -18,6 +18,19 @@ export function imagePreviewSrc(fileId: string, mime: string, name: string): str
   return fileSrc(fileId);
 }
 
+/** Original Drive or Docs URL from the stored row URL. Empty when the row has no such location. */
+export function driveLocation(url?: string): string {
+  const value = (url ?? "").trim();
+  if (!/^https?:\/\//i.test(value)) return "";
+  try {
+    const host = new URL(value).hostname.toLowerCase();
+    if (host === "drive.google.com" || host === "docs.google.com") return value;
+    return "";
+  } catch {
+    return "";
+  }
+}
+
 export function previewKind(mime: string, name: string): PreviewKind {
   const type = mime.toLowerCase();
   const lower = name.toLowerCase();
@@ -36,20 +49,37 @@ export function previewKind(mime: string, name: string): PreviewKind {
   return "other";
 }
 
+function DriveLink({ href }: { href: string }) {
+  return (
+    <a href={href} target="_blank" rel="noreferrer" onClick={(event) => event.stopPropagation()}>
+      Google Drive
+    </a>
+  );
+}
+
 export function FilePreviewButton({
   stored,
   url,
   fileId,
+  image,
   onPreview,
 }: {
   stored?: boolean;
   url?: string;
   fileId?: string;
+  image?: boolean;
   onPreview: () => void;
 }) {
-  if (stored && fileId) {
-    return (
-      <p className="file-link">
+  const drive = driveLocation(url);
+  const preview = Boolean(stored && fileId);
+  const showDrive = !image && Boolean(drive);
+  const openFile = !preview && !showDrive && /^https?:\/\//i.test(url ?? "");
+
+  if (!preview && !openFile && !showDrive) return null;
+
+  return (
+    <p className="file-link">
+      {preview ? (
         <button
           type="button"
           className="linkish"
@@ -60,19 +90,15 @@ export function FilePreviewButton({
         >
           Preview
         </button>
-      </p>
-    );
-  }
-  if (/^https?:\/\//i.test(url ?? "")) {
-    return (
-      <p className="file-link">
+      ) : null}
+      {openFile ? (
         <a href={url} target="_blank" rel="noreferrer" onClick={(event) => event.stopPropagation()}>
           Open file
         </a>
-      </p>
-    );
-  }
-  return null;
+      ) : null}
+      {showDrive ? <DriveLink href={drive} /> : null}
+    </p>
+  );
 }
 
 export function FilePreviewPanel({
