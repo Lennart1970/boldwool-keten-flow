@@ -40,14 +40,14 @@ export const TOPIC_BODYWARMER = "bodywarmer";
 export const TOPIC_ARNHEM = "arnhem";
 export const TOPIC_WOOLLEN_HAT = "woollen hat";
 export const SEMSIM_GROUPS = [
-  "SemSim-1",
-  "SemSim-2",
-  "SemSim-3",
-  "SemSim-4",
-  "SemSim-5",
-  "SemSim-6",
-  "SemSim-7",
-  "SemSim-8",
+  "Bodywarmers",
+  "Felt textiles",
+  "Graphics and posters",
+  "Notes and orders",
+  "People and farm",
+  "Quote cards",
+  "Raw wool",
+  "Sneakers",
 ] as const;
 
 export function categoryChoices(options: string[] | undefined, current = ""): string[] {
@@ -76,7 +76,7 @@ export function semsimChoices(options: string[] | undefined, current = ""): stri
   const set = new Set((options ?? []).filter(Boolean));
   for (const group of SEMSIM_GROUPS) set.add(group);
   if (current) set.add(current);
-  return [...set].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  return [...set].sort((a, b) => a.localeCompare(b));
 }
 
 export function isButtonChoice(key: string): boolean {
