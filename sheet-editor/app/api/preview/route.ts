@@ -1,6 +1,7 @@
 import { errorResponse, viewerSub } from "../../../lib/http";
 import { heicToJpeg, isHeicFile } from "../../../lib/heic";
 import { itemAt, readStoredFile, readStoredPreview, WorkbookError } from "../../../lib/items";
+import { readStoredLowRes } from "../../../lib/low-res";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +24,17 @@ function imageResponse(bytes: Buffer, mimeType: string): Response {
       "x-content-type-options": "nosniff",
     },
   });
+}
+
+async function lowResResponse(fileId: string): Promise<Response | null> {
+  if (!fileId) return null;
+  try {
+    const lowRes = await readStoredLowRes(fileId);
+    if (!lowRes) return null;
+    return imageResponse(lowRes.bytes, lowRes.mimeType);
+  } catch {
+    return null;
+  }
 }
 
 async function previewForFile(fileId: string, values: Record<string, string>, stored: boolean): Promise<Response> {
@@ -51,8 +63,13 @@ export async function GET(request: Request) {
   if (sub instanceof Response) return sub;
   try {
     const params = new URL(request.url).searchParams;
+    const wantThumb = params.get("size") === "thumb";
     const fileIdParam = params.get("file_id")?.trim() ?? "";
     if (fileIdParam) {
+      if (wantThumb) {
+        const thumb = await lowResResponse(fileIdParam);
+        if (thumb) return thumb;
+      }
       const file = await readStoredFile(fileIdParam);
       if (!file) throw new WorkbookError("That file is not stored in Supabase.", 404);
       if (isHeicFile(file.mimeType, file.name, file.bytes)) {
@@ -69,7 +86,12 @@ export async function GET(request: Request) {
     if (!isImageRow(row.values)) {
       throw new WorkbookError("No image preview for that row.", 404);
     }
-    return previewForFile(row.values.file_id ?? "", row.values, Boolean(row.stored));
+    const fileId = row.values.file_id ?? "";
+    if (wantThumb) {
+      const thumb = await lowResResponse(fileId);
+      if (thumb) return thumb;
+    }
+    return previewForFile(fileId, row.values, Boolean(row.stored));
   } catch (error) {
     return errorResponse(error);
   }

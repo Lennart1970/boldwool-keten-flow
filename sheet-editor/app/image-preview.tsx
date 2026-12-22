@@ -12,9 +12,11 @@ export function isImageRow(values: Record<string, string>): boolean {
   return mime.startsWith("image/") || category === "image" || IMAGE_NAME.test(name);
 }
 
-export function previewSrc(values: Record<string, string>, rowNumber?: number): string {
-  if (rowNumber && rowNumber >= 1) return `/api/preview?row=${rowNumber}`;
+export function previewSrc(values: Record<string, string>, rowNumber?: number, size: "thumb" | "large" = "large"): string {
+  const thumb = size === "thumb" ? "&size=thumb" : "";
+  if (rowNumber && rowNumber >= 1) return `/api/preview?row=${rowNumber}${thumb}`;
   const fileId = (values.file_id ?? "").trim();
+  if (FILE_ID.test(fileId) && size === "thumb") return `/api/preview?file_id=${encodeURIComponent(fileId)}&size=thumb`;
   if (FILE_ID.test(fileId) || /^https:\/\//i.test((values.url ?? "").trim())) return "";
   return "";
 }
@@ -28,7 +30,7 @@ export function ImagePreview({
   rowNumber?: number;
   size: "thumb" | "large";
 }) {
-  const src = previewSrc(values, rowNumber);
+  const src = previewSrc(values, rowNumber, size);
   const [failedSrc, setFailedSrc] = useState("");
   const failed = failedSrc === src && src !== "";
   const missing = !src;

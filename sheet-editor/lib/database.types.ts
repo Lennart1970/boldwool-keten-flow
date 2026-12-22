@@ -20,6 +20,10 @@ export type Database = {
           image_embedding: string | null;
           image_embedding_model: string | null;
           local_updated_at: string | null;
+          low_res_generated_at: string | null;
+          low_res_mime_type: string | null;
+          low_res_path: string | null;
+          low_res_size_bytes: number | null;
           mime_type: string;
           modified_date: string;
           name: string;
@@ -55,6 +59,10 @@ export type Database = {
           image_embedding?: string | null;
           image_embedding_model?: string | null;
           local_updated_at?: string | null;
+          low_res_generated_at?: string | null;
+          low_res_mime_type?: string | null;
+          low_res_path?: string | null;
+          low_res_size_bytes?: number | null;
           mime_type?: string;
           modified_date?: string;
           name?: string;
@@ -90,6 +98,10 @@ export type Database = {
           image_embedding?: string | null;
           image_embedding_model?: string | null;
           local_updated_at?: string | null;
+          low_res_generated_at?: string | null;
+          low_res_mime_type?: string | null;
+          low_res_path?: string | null;
+          low_res_size_bytes?: number | null;
           mime_type?: string;
           modified_date?: string;
           name?: string;

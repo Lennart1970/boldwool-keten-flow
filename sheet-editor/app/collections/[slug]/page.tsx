@@ -19,7 +19,7 @@ type CollectionPayload = {
 
 function previewByFileId(fileId: string): string {
   const id = fileId.trim();
-  return id ? `/api/preview?file_id=${encodeURIComponent(id)}` : "";
+  return id ? `/api/preview?file_id=${encodeURIComponent(id)}&size=thumb` : "";
 }
 
 function CollectionImage({ row }: { row: SheetRow }) {
