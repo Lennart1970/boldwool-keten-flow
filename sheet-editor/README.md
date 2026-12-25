@@ -44,6 +44,20 @@ This editor does not create accounts and has no sign-up form. Create the user in
 
 After a deploy, set the Auth Site URL to the editor URL and add that URL to the Auth redirect list.
 
+## MCP documents
+
+`POST /mcp` keeps the existing read-only tools and adds `search_docs`, `get_doc`, and `list_doc_facets`. The same `Authorization: Bearer <MCP_API_KEY>` check applies. Document tools never return rows with `usage_status = private`, and they never return deleted rows.
+
+Google Docs are exported to Markdown and stored in the private bucket `boldwool-docs` at `docs/<file_id>.md`. Metadata and the Markdown text live in `public.documents`. `search_docs` returns metadata only. `get_doc` returns Markdown up to 80,000 characters. Longer documents also get a signed URL that expires in about 1 hour.
+
+Run the sync by hand. It is not part of the `/mcp` request path:
+
+```bash
+node scripts/sync-docs.mjs
+```
+
+The script needs `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and Google credentials in the environment: either `GOOGLE_SERVICE_ACCOUNT_JSON`, or `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, and `GOOGLE_OAUTH_REFRESH_TOKEN`. A second run skips documents whose Drive `modifiedTime` is unchanged. Documents that disappear from Drive are marked `deleted = true`.
+
 ## Local
 
 ```bash

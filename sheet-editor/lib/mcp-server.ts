@@ -8,6 +8,7 @@ import {
   searchItems,
   type McpSearchFilters,
 } from "./mcp-items";
+import { DOC_INLINE_CHAR_LIMIT, getDoc, listDocFacets, searchDocs } from "./mcp-docs";
 
 const filterSchema = {
   query: z.string().optional().describe("Free-text search across name, summary, tags, and topic."),
@@ -138,6 +139,67 @@ export function createBoldwoolMcpServer(): McpServer {
       try {
         const items = await findSimilar(file_id, match_count);
         return toolJson({ items });
+      } catch (error) {
+        return toolError(error);
+      }
+    },
+  );
+
+  server.registerTool(
+    "search_docs",
+    {
+      description:
+        "Search Google Docs stored as Markdown. Free text matches name, summary, tags, and document text. Filters: topic, usage_status. Cursor pagination. Limit default 20, max 60. Returns metadata and the Drive URL. Full text is not included. Documents with usage_status private are omitted.",
+      inputSchema: {
+        query: z.string().optional().describe("Free-text search across name, summary, tags, and Markdown content."),
+        topic: z.string().optional(),
+        usage_status: z.string().optional(),
+        cursor: z.string().optional().describe("Opaque pagination cursor from a previous search_docs response."),
+        limit: z.number().int().optional().describe("Page size (default 20, max 60)."),
+      },
+    },
+    async (input) => {
+      try {
+        const result = await searchDocs(
+          { query: input.query, topic: input.topic, usage_status: input.usage_status },
+          input.cursor,
+          input.limit,
+        );
+        return toolJson(result);
+      } catch (error) {
+        return toolError(error);
+      }
+    },
+  );
+
+  server.registerTool(
+    "get_doc",
+    {
+      description: `Fetch one Google Doc by file_id. Returns metadata and Markdown with headings preserved. Documents longer than ${DOC_INLINE_CHAR_LIMIT} characters return the first ${DOC_INLINE_CHAR_LIMIT} characters plus a signed Markdown URL that expires in about 1 hour. Private documents are not returned.`,
+      inputSchema: {
+        file_id: z.string().describe("Drive file id of the Google Doc."),
+      },
+    },
+    async ({ file_id }) => {
+      try {
+        const doc = await getDoc(file_id);
+        return toolJson({ doc });
+      } catch (error) {
+        return toolError(error);
+      }
+    },
+  );
+
+  server.registerTool(
+    "list_doc_facets",
+    {
+      description: "Document counts per topic and usage_status (cached ~10 minutes). Private documents are omitted.",
+      inputSchema: {},
+    },
+    async () => {
+      try {
+        const facets = await listDocFacets();
+        return toolJson({ facets });
       } catch (error) {
         return toolError(error);
       }

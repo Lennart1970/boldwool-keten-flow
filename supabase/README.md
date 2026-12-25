@@ -16,6 +16,7 @@ These files were added after the live database already had the schema. Do not tr
 | `20261221174711_add_semantic_image_vectors.sql` | `vector` extension, `image_embedding vector(512)`, HNSW index, RPCs `match_similar_images` and `find_similar_to_item` |
 | `20261222141609_add_semsim_group_to_items.sql` | Nullable `items.semsim_group` for the eight semantic image groups |
 | `20261222152000_add_low_res_columns_to_items.sql` | Additive `low_res_*` columns on `items` for stored JPEG thumbnails |
+| `20261225154500_documents_markdown.sql` | `public.documents` Markdown index and private bucket `boldwool-docs` |
 
 The storage-column migration is the only file whose timestamp is not already in live `schema_migrations`. Those columns and the private bucket were already live.
 

@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev --port 4317",
     "build": "next build",
-    "start": "next start --port 4317"
+    "start": "next start --port 4317",
+    "sync-docs": "node scripts/sync-docs.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",

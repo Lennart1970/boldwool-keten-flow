@@ -161,6 +161,66 @@ export type Database = {
           },
         ];
       };
+      documents: {
+        Row: {
+          content: string;
+          content_tsv: unknown;
+          deleted: boolean;
+          drive_modified_at: string | null;
+          file_id: string;
+          modified_date: string | null;
+          name: string;
+          original_folder: string;
+          original_path: string;
+          storage_path: string;
+          summary: string;
+          tags: string;
+          topic: string;
+          updated_at: string;
+          url: string;
+          usage_status: string;
+          word_count: number;
+        };
+        Insert: {
+          content?: string;
+          content_tsv?: never;
+          deleted?: boolean;
+          drive_modified_at?: string | null;
+          file_id: string;
+          modified_date?: string | null;
+          name?: string;
+          original_folder?: string;
+          original_path?: string;
+          storage_path?: string;
+          summary?: string;
+          tags?: string;
+          topic?: string;
+          updated_at?: string;
+          url?: string;
+          usage_status?: string;
+          word_count?: number;
+        };
+        Update: {
+          content?: string;
+          content_tsv?: never;
+          deleted?: boolean;
+          drive_modified_at?: string | null;
+          file_id?: string;
+          modified_date?: string | null;
+          name?: string;
+          original_folder?: string;
+          original_path?: string;
+          storage_path?: string;
+          summary?: string;
+          tags?: string;
+          topic?: string;
+          updated_at?: string;
+          url?: string;
+          usage_status?: string;
+          word_count?: number;
+        };
+        Relationships: [];
+      };
       settings: {
         Row: {
           key: string;
