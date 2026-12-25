@@ -56,7 +56,9 @@ Run the sync by hand. It is not part of the `/mcp` request path:
 node scripts/sync-docs.mjs
 ```
 
-The script needs `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and Google credentials in the environment: either `GOOGLE_SERVICE_ACCOUNT_JSON`, or `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, and `GOOGLE_OAUTH_REFRESH_TOKEN`. A second run skips documents whose Drive `modifiedTime` is unchanged. Documents that disappear from Drive are marked `deleted = true`.
+The script needs `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and Google credentials in the environment: either `GOOGLE_SERVICE_ACCOUNT_JSON`, or `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, and `GOOGLE_OAUTH_REFRESH_TOKEN`. A second run skips documents whose Drive `modifiedTime` is unchanged and whose Markdown object is already in `boldwool-docs`. Documents that disappear from Drive are marked `deleted = true`.
+
+The full-text vector indexes the name, summary, tags, topic, and the first 200,000 characters of the Markdown. `search_docs` still matches the full stored text.
 
 ## Local
 

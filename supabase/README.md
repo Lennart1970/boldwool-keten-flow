@@ -17,6 +17,7 @@ These files were added after the live database already had the schema. Do not tr
 | `20261222141609_add_semsim_group_to_items.sql` | Nullable `items.semsim_group` for the eight semantic image groups |
 | `20261222152000_add_low_res_columns_to_items.sql` | Additive `low_res_*` columns on `items` for stored JPEG thumbnails |
 | `20261225154500_documents_markdown.sql` | `public.documents` Markdown index and private bucket `boldwool-docs` |
+| `20261225163000_documents_tsv_cap.sql` | Caps `documents.content_tsv` so very long Markdown stays under the 1 MB tsvector limit |
 
 The storage-column migration is the only file whose timestamp is not already in live `schema_migrations`. Those columns and the private bucket were already live.
 

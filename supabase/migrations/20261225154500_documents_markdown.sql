@@ -31,7 +31,7 @@ create table if not exists public.documents (
       coalesce(summary, '') || ' ' ||
       coalesce(tags, '') || ' ' ||
       coalesce(topic, '') || ' ' ||
-      coalesce(content, '')
+      left(coalesce(content, ''), 200000)
     )
   ) stored
 );

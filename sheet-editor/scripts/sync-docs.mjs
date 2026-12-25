@@ -213,6 +213,21 @@ async function loadExisting(client) {
   return existing;
 }
 
+async function storedMarkdownNames(client) {
+  const names = new Set();
+  const pageSize = 1000;
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await client.storage.from(BUCKET).list("docs", {
+      limit: pageSize,
+      offset,
+    });
+    if (error) throw new Error("Could not list stored Markdown files.");
+    for (const object of data ?? []) names.add(object.name);
+    if (!data || data.length < pageSize) break;
+  }
+  return names;
+}
+
 async function uploadMarkdown(client, fileId, markdown) {
   const storagePath = `docs/${fileId}.md`;
   const { error } = await client.storage.from(BUCKET).upload(storagePath, markdown, {
@@ -225,6 +240,7 @@ async function uploadMarkdown(client, fileId, markdown) {
 
 async function syncCatalog(client, catalog, readMarkdown, folderLookup) {
   const existing = await loadExisting(client);
+  const stored = await storedMarkdownNames(client);
   const items = await loadItemMeta(client);
   const seen = new Set();
   const counts = { created: 0, updated: 0, skipped: 0, deleted: 0, failed: 0 };
@@ -232,7 +248,13 @@ async function syncCatalog(client, catalog, readMarkdown, folderLookup) {
   for (const doc of catalog) {
     seen.add(doc.file_id);
     const previous = existing.get(doc.file_id);
-    if (previous && !previous.deleted && sameInstant(previous.drive_modified_at, doc.modified_time)) {
+    const objectName = `${doc.file_id}.md`;
+    if (
+      previous &&
+      !previous.deleted &&
+      stored.has(objectName) &&
+      sameInstant(previous.drive_modified_at, doc.modified_time)
+    ) {
       counts.skipped += 1;
       continue;
     }
