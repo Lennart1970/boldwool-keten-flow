@@ -1,3 +1,4 @@
+import { addItem } from "./mcp-add-item";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import {
@@ -8,14 +9,6 @@ import {
   searchItems,
   type McpSearchFilters,
 } from "./mcp-items";
-import {
-  getPrompt,
-  getWorker,
-  listRuns,
-  listWorkers,
-  searchPrompts,
-} from "./mcp-workers";
-import { addItem } from "./mcp-add-item";
 
 const filterSchema = {
   query: z.string().optional().describe("Free-text search across name, summary, tags, and topic."),
@@ -64,6 +57,44 @@ export function createBoldwoolMcpServer(): McpServer {
       },
     },
   );
+
+  server.registerTool(
+    "add_item",
+    {
+      description:
+        "Index one new file from the Drive folder 00_Boldwool_All_Flat into the items table. Insert only: an existing drive_file_id or url returns already_indexed and is never overwritten. usage_status defaults to check_consent when has_people is yes, otherwise ok. No update or delete exists.",
+      inputSchema: {
+        name: z.string().describe("File name."),
+        url: z.string().describe("Drive https link to the file."),
+        drive_file_id: z.string().describe("Google Drive file id; stored as file_id."),
+        summary: z.string().optional(),
+        tags: z.string().optional(),
+        topic: z.string().optional(),
+        wool: z.enum(["yes", "no"]).optional().describe("Default no."),
+        has_people: z.enum(["yes", "no"]).optional(),
+        quality: z.enum(["hero", "usable", "reference"]).optional(),
+        usage_status: z.enum(["ok", "check_consent", "private"]).optional(),
+        storage_bucket: z.string().optional(),
+        storage_path: z.string().optional(),
+        preview_path: z.string().optional(),
+        low_res_path: z.string().optional(),
+        mime_type: z.string().optional(),
+        size_bytes: z.number().int().nonnegative().optional(),
+        source: z.enum(["kiezel", "lennart"]).optional(),
+        worker_id: z.string().optional().describe("Calling worker for the runs log; default W-02."),
+        model: z.string().optional().describe("Model that executed the run, for the runs log."),
+      },
+    },
+    async (input) => {
+      try {
+        const result = await addItem(input);
+        return toolJson(result);
+      } catch (error) {
+        return toolError(error);
+      }
+    },
+  );
+
 
   server.registerTool(
     "search_items",
@@ -146,140 +177,6 @@ export function createBoldwoolMcpServer(): McpServer {
       try {
         const items = await findSimilar(file_id, match_count);
         return toolJson({ items });
-      } catch (error) {
-        return toolError(error);
-      }
-    },
-  );
-
-  server.registerTool(
-    "list_workers",
-    {
-      description:
-        "List Boldwool workers (built-in, configured and concept) with mandate, status and prompt version. Concept workers are data only and do not run. Read-only.",
-      inputSchema: {
-        status: z.enum(["concept", "active", "paused", "stopped"]).optional(),
-        kind: z.enum(["built_in", "configured", "concept_squad"]).optional(),
-        limit: z.number().int().optional().describe("Max workers (default 50, max 100)."),
-      },
-    },
-    async (input) => {
-      try {
-        return toolJson(await listWorkers({ status: input.status, kind: input.kind }, input.limit));
-      } catch (error) {
-        return toolError(error);
-      }
-    },
-  );
-
-  server.registerTool(
-    "get_worker",
-    {
-      description: "Fetch one worker by id (for example W-01) with mandate, boundaries and its most recent runs. Read-only.",
-      inputSchema: {
-        worker_id: z.string().describe("Worker id, for example W-01 or B-02."),
-        runs_limit: z.number().int().optional().describe("Recent runs to include (default 10, max 100)."),
-      },
-    },
-    async ({ worker_id, runs_limit }) => {
-      try {
-        return toolJson(await getWorker(worker_id, runs_limit));
-      } catch (error) {
-        return toolError(error);
-      }
-    },
-  );
-
-  server.registerTool(
-    "search_prompts",
-    {
-      description:
-        "Search approved prompt versions only. Draft and deprecated versions are never returned. Read-only.",
-      inputSchema: {
-        query: z.string().optional().describe("Free-text search across name, purpose and template."),
-        name: z.string().optional().describe("Exact prompt name."),
-        limit: z.number().int().optional().describe("Max prompts (default 50, max 100)."),
-      },
-    },
-    async (input) => {
-      try {
-        return toolJson(await searchPrompts({ query: input.query, name: input.name }, input.limit));
-      } catch (error) {
-        return toolError(error);
-      }
-    },
-  );
-
-  server.registerTool(
-    "get_prompt",
-    {
-      description: "Fetch one approved prompt version by id. Draft or deprecated versions are not returned. Read-only.",
-      inputSchema: {
-        prompt_id: z.string().describe("Prompt id, for example workshop-check-v1."),
-      },
-    },
-    async ({ prompt_id }) => {
-      try {
-        return toolJson(await getPrompt(prompt_id));
-      } catch (error) {
-        return toolError(error);
-      }
-    },
-  );
-
-  server.registerTool(
-    "list_runs",
-    {
-      description:
-        "List worker runs, newest first, optionally filtered by worker_id and status. Each run records the exact prompt version and the model that executed it. Read-only.",
-      inputSchema: {
-        worker_id: z.string().optional(),
-        status: z.enum(["running", "ok", "error", "waiting_approval"]).optional(),
-        limit: z.number().int().optional().describe("Max runs (default 50, max 100)."),
-      },
-    },
-    async (input) => {
-      try {
-        return toolJson(
-          await listRuns({ worker_id: input.worker_id, status: input.status }, input.limit),
-        );
-      } catch (error) {
-        return toolError(error);
-      }
-    },
-  );
-
-  server.registerTool(
-    "add_item",
-    {
-      description:
-        "Index one new file from the Drive folder 00_Boldwool_All_Flat into the items table. Insert only: an existing drive_file_id or url returns already_indexed and is never overwritten. usage_status defaults to check_consent when has_people is yes, otherwise ok. No update or delete exists.",
-      inputSchema: {
-        name: z.string().describe("File name."),
-        url: z.string().describe("Drive https link to the file."),
-        drive_file_id: z.string().describe("Google Drive file id; stored as file_id."),
-        summary: z.string().optional(),
-        tags: z.string().optional(),
-        topic: z.string().optional(),
-        wool: z.enum(["yes", "no"]).optional().describe("Default no."),
-        has_people: z.enum(["yes", "no"]).optional(),
-        quality: z.enum(["hero", "usable", "reference"]).optional(),
-        usage_status: z.enum(["ok", "check_consent", "private"]).optional(),
-        storage_bucket: z.string().optional(),
-        storage_path: z.string().optional(),
-        preview_path: z.string().optional(),
-        low_res_path: z.string().optional(),
-        mime_type: z.string().optional(),
-        size_bytes: z.number().int().nonnegative().optional(),
-        source: z.enum(["kiezel", "lennart"]).optional(),
-        worker_id: z.string().optional().describe("Calling worker for the runs log; default W-02."),
-        model: z.string().optional().describe("Model that executed the run, for the runs log."),
-      },
-    },
-    async (input) => {
-      try {
-        const result = await addItem(input);
-        return toolJson(result);
       } catch (error) {
         return toolError(error);
       }
