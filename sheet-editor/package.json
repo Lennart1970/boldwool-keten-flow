@@ -6,7 +6,7 @@
     "dev": "next dev --port 4317",
     "build": "next build",
     "start": "next start --port 4317",
-    "test": "node --test lib/mcp-add-item.test.mjs"
+    "test": "node --test lib/mcp-workers.test.mjs lib/mcp-add-item.test.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
