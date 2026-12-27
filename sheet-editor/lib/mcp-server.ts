@@ -8,6 +8,7 @@ import {
   searchItems,
   type McpSearchFilters,
 } from "./mcp-items";
+import { addItem } from "./mcp-add-item";
 
 const filterSchema = {
   query: z.string().optional().describe("Free-text search across name, summary, tags, and topic."),
@@ -138,6 +139,43 @@ export function createBoldwoolMcpServer(): McpServer {
       try {
         const items = await findSimilar(file_id, match_count);
         return toolJson({ items });
+      } catch (error) {
+        return toolError(error);
+      }
+    },
+  );
+
+  server.registerTool(
+    "add_item",
+    {
+      description:
+        "Index one new file from the Drive folder 00_Boldwool_All_Flat into the items table. Insert only: an existing drive_file_id or url returns already_indexed and is never overwritten. usage_status defaults to check_consent when has_people is yes, otherwise ok. No update or delete exists.",
+      inputSchema: {
+        name: z.string().describe("File name."),
+        url: z.string().describe("Drive https link to the file."),
+        drive_file_id: z.string().describe("Google Drive file id; stored as file_id."),
+        summary: z.string().optional(),
+        tags: z.string().optional(),
+        topic: z.string().optional(),
+        wool: z.enum(["yes", "no"]).optional().describe("Default no."),
+        has_people: z.enum(["yes", "no"]).optional(),
+        quality: z.enum(["hero", "usable", "reference"]).optional(),
+        usage_status: z.enum(["ok", "check_consent", "private"]).optional(),
+        storage_bucket: z.string().optional(),
+        storage_path: z.string().optional(),
+        preview_path: z.string().optional(),
+        low_res_path: z.string().optional(),
+        mime_type: z.string().optional(),
+        size_bytes: z.number().int().nonnegative().optional(),
+        source: z.enum(["kiezel", "lennart"]).optional(),
+        worker_id: z.string().optional().describe("Calling worker for the runs log; default W-02."),
+        model: z.string().optional().describe("Model that executed the run, for the runs log."),
+      },
+    },
+    async (input) => {
+      try {
+        const result = await addItem(input);
+        return toolJson(result);
       } catch (error) {
         return toolError(error);
       }
