@@ -141,7 +141,7 @@ export async function supabaseAddItemDb(): Promise<AddItemDb> {
   const supabase = supabaseAdmin() as unknown as {
     from: (table: string) => any;
   };
-  return {
+  const db: AddItemDb = {
     async findByFileIdOrUrl(fileId, url) {
       const byId = await supabase.from("items").select("file_id, name, url, usage_status, wool").eq("file_id", fileId).maybeSingle();
       if (byId.error) throw new McpAddItemError("Could not check for an existing item.", 502);
@@ -171,4 +171,5 @@ export async function supabaseAddItemDb(): Promise<AddItemDb> {
       if (error) throw error;
     },
   };
+  return db;
 }
