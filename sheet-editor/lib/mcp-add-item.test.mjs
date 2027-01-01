@@ -52,10 +52,11 @@ test("wool defaults to no", () => {
   assert.equal(buildItemRow(base).wool, "no");
 });
 
-test("no update or delete exists in the tool surface", () => {
+test("add_item stays insert-only; update_item exists, delete does not", () => {
   assert.doesNotMatch(source, /\.update\(|\.delete\(|\.upsert\(/);
   assert.match(server, /"add_item"/);
-  assert.doesNotMatch(server, /update_item|delete_item/);
+  assert.match(server, /"update_item"/);
+  assert.doesNotMatch(server, /delete_item/);
 });
 
 test("invalid input without url fails without insert", async () => {
