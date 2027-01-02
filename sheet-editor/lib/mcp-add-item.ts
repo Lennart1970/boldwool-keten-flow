@@ -40,7 +40,7 @@ export interface AddItemDb {
 const FILE_ID = /^[A-Za-z0-9_-]{10,128}$/;
 const YES_NO = new Set(["yes", "no"]);
 const QUALITY = new Set(["hero", "usable", "reference"]);
-const USAGE = new Set(["ok", "check_consent", "private"]);
+const USAGE = new Set(["ok", "check_consent", "private", "to_be_deleted"]);
 const SOURCE = new Set(["kiezel", "lennart"]);
 
 function clean(v: string | undefined): string {
@@ -63,7 +63,7 @@ export function buildItemRow(input: AddItemInput): ItemRowInsert {
   const quality = clean(input.quality) || "reference";
   if (!QUALITY.has(quality)) throw new McpAddItemError("quality must be hero, usable or reference.", 400);
   const usage = clean(input.usage_status) || (hasPeople === "yes" ? "check_consent" : "ok");
-  if (!USAGE.has(usage)) throw new McpAddItemError("usage_status must be ok, check_consent or private.", 400);
+  if (!USAGE.has(usage)) throw new McpAddItemError("usage_status must be ok, check_consent, private or to_be_deleted.", 400);
   const source = clean(input.source);
   if (source && !SOURCE.has(source)) throw new McpAddItemError("source must be kiezel or lennart.", 400);
   if (input.size_bytes != null && (!Number.isFinite(input.size_bytes) || input.size_bytes < 0)) {

@@ -46,6 +46,7 @@ test("has_people yes without usage_status defaults to check_consent", () => {
   assert.equal(buildItemRow({ ...base, has_people: "yes" }).usage_status, "check_consent");
   assert.equal(buildItemRow(base).usage_status, "ok");
   assert.equal(buildItemRow({ ...base, has_people: "yes", usage_status: "private" }).usage_status, "private");
+  assert.equal(buildItemRow({ ...base, usage_status: "to_be_deleted" }).usage_status, "to_be_deleted");
 });
 
 test("wool defaults to no", () => {

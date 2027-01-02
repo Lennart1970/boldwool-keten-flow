@@ -43,7 +43,7 @@ export interface UpdateItemDb {
 const FILE_ID = /^[A-Za-z0-9_-]{10,128}$/;
 const YES_NO = new Set(["yes", "no"]);
 const QUALITY = new Set(["hero", "usable", "reference"]);
-const USAGE = new Set(["ok", "check_consent", "private"]);
+const USAGE = new Set(["ok", "check_consent", "private", "to_be_deleted"]);
 const SOURCE = new Set(["kiezel", "lennart"]);
 
 export const EDITABLE_FIELDS = [
@@ -111,7 +111,7 @@ export function buildItemPatch(input: UpdateItemInput): { fileId: string; patch:
     ["wool", YES_NO, "wool must be yes or no."],
     ["has_people", YES_NO, "has_people must be yes or no."],
     ["quality", QUALITY, "quality must be hero, usable or reference."],
-    ["usage_status", USAGE, "usage_status must be ok, check_consent or private."],
+    ["usage_status", USAGE, "usage_status must be ok, check_consent, private or to_be_deleted."],
   ];
   for (const [field, allowed, message] of enums) {
     if (input[field] !== undefined) {

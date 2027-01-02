@@ -157,3 +157,20 @@ test("tool surface: update_item registered strict, no delete or bulk", () => {
   // The only insert is the runs log; items are updated, never inserted.
   assert.doesNotMatch(source, /from\("items"\)[^;]*\.insert\(/s);
 });
+
+test("usage_status to_be_deleted marks an item without deleting it", async () => {
+  const db = fakeDb();
+  const res = await updateItem(
+    { file_id: "ABC123456789", usage_status: "to_be_deleted", source: "lennart" },
+    db,
+  );
+  assert.equal(res.status, "updated");
+  assert.equal(res.item.usage_status, "to_be_deleted");
+  assert.equal(db.rows.length, 1);
+  assert.equal(db.rows[0].usage_status, "to_be_deleted");
+  // Both add_item and update_item accept the value in the server schema,
+  // and search_items filters usage_status by exact match, so marked
+  // items stay visible and filterable.
+  const enums = server.match(/z\.enum\(\["ok", "check_consent", "private", "to_be_deleted"\]\)/g) ?? [];
+  assert.equal(enums.length, 2);
+});
