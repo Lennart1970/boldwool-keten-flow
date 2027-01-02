@@ -81,7 +81,7 @@ export function createBoldwoolMcpServer(): McpServer {
         wool: z.enum(["yes", "no"]).optional().describe("Default no."),
         has_people: z.enum(["yes", "no"]).optional(),
         quality: z.enum(["hero", "usable", "reference"]).optional(),
-        usage_status: z.enum(["ok", "check_consent", "private"]).optional(),
+        usage_status: z.enum(["ok", "check_consent", "private", "to_be_deleted"]).optional(),
         storage_bucket: z.string().optional(),
         storage_path: z.string().optional(),
         preview_path: z.string().optional(),
@@ -108,7 +108,7 @@ export function createBoldwoolMcpServer(): McpServer {
     "update_item",
     {
       description:
-        "Update metadata of one existing index item, identified by file_id (same key as get_item). Only summary, tags, topic, wool, has_people, quality and usage_status are editable; at least one is required. Identity and system fields (name, url, drive_file_id, modified_date, mime_type, size_bytes, storage pointers) are never changed, and unknown or forbidden fields are rejected. An unknown file_id returns an error and inserts nothing. No delete or bulk update exists. Returns status updated with the updated item.",
+        "Update metadata of one existing index item, identified by file_id (same key as get_item). Only summary, tags, topic, wool, has_people, quality and usage_status are editable; at least one is required. Identity and system fields (name, url, drive_file_id, modified_date, mime_type, size_bytes, storage pointers) are never changed, and unknown or forbidden fields are rejected. An unknown file_id returns an error and inserts nothing. usage_status to_be_deleted marks an item for later removal and stays visible and filterable via search_items; it does not delete anything. No delete or bulk update exists. Returns status updated with the updated item.",
       inputSchema: z
         .object({
           file_id: z.string().describe("Stable file identifier, same key as get_item."),
@@ -118,7 +118,7 @@ export function createBoldwoolMcpServer(): McpServer {
           wool: z.enum(["yes", "no"]).optional(),
           has_people: z.enum(["yes", "no"]).optional(),
           quality: z.enum(["hero", "usable", "reference"]).optional(),
-          usage_status: z.enum(["ok", "check_consent", "private"]).optional(),
+          usage_status: z.enum(["ok", "check_consent", "private", "to_be_deleted"]).optional(),
           source: z.enum(["kiezel", "lennart"]).optional(),
           worker_id: z.string().optional().describe("Calling worker for the runs log; default W-02."),
           model: z.string().optional().describe("Model that executed the run, for the runs log."),
