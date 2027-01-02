@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "next dev --port 4317",
-    "test:all": "npm run typecheck && node --test lib/mcp-workers.test.mjs lib/mcp-add-item.test.mjs",
+    "test:all": "npm run typecheck && node --test lib/mcp-workers.test.mjs lib/mcp-add-item.test.mjs lib/mcp-update-item.test.mjs",
     "build": "next build",
     "start": "next start --port 4317",
     "test": "node --test lib/mcp-workers.test.mjs",

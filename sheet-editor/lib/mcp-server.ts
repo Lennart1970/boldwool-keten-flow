@@ -1,4 +1,5 @@
 import { addItem } from "./mcp-add-item";
+import { updateItem } from "./mcp-update-item";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import {
@@ -69,7 +70,7 @@ export function createBoldwoolMcpServer(): McpServer {
     "add_item",
     {
       description:
-        "Index one new file from the Drive folder 00_Boldwool_All_Flat into the items table. Insert only: an existing drive_file_id or url returns already_indexed and is never overwritten. usage_status defaults to check_consent when has_people is yes, otherwise ok. No update or delete exists.",
+        "Index one new file from the Drive folder 00_Boldwool_All_Flat into the items table. Insert only: an existing drive_file_id or url returns already_indexed and is never overwritten. usage_status defaults to check_consent when has_people is yes, otherwise ok. Metadata of an existing item can be corrected with update_item; no delete exists.",
       inputSchema: {
         name: z.string().describe("File name."),
         url: z.string().describe("Drive https link to the file."),
@@ -102,6 +103,37 @@ export function createBoldwoolMcpServer(): McpServer {
     },
   );
 
+
+  server.registerTool(
+    "update_item",
+    {
+      description:
+        "Update metadata of one existing index item, identified by file_id (same key as get_item). Only summary, tags, topic, wool, has_people, quality and usage_status are editable; at least one is required. Identity and system fields (name, url, drive_file_id, modified_date, mime_type, size_bytes, storage pointers) are never changed, and unknown or forbidden fields are rejected. An unknown file_id returns an error and inserts nothing. No delete or bulk update exists. Returns status updated with the updated item.",
+      inputSchema: z
+        .object({
+          file_id: z.string().describe("Stable file identifier, same key as get_item."),
+          summary: z.string().max(2000).optional(),
+          tags: z.string().max(1000).optional(),
+          topic: z.string().max(200).optional(),
+          wool: z.enum(["yes", "no"]).optional(),
+          has_people: z.enum(["yes", "no"]).optional(),
+          quality: z.enum(["hero", "usable", "reference"]).optional(),
+          usage_status: z.enum(["ok", "check_consent", "private"]).optional(),
+          source: z.enum(["kiezel", "lennart"]).optional(),
+          worker_id: z.string().optional().describe("Calling worker for the runs log; default W-02."),
+          model: z.string().optional().describe("Model that executed the run, for the runs log."),
+        })
+        .strict(),
+    },
+    async (input) => {
+      try {
+        const result = await updateItem(input);
+        return toolJson(result);
+      } catch (error) {
+        return toolError(error);
+      }
+    },
+  );
 
   server.registerTool(
     "search_items",
